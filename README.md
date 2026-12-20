@@ -31,7 +31,7 @@
 </p>
 
 <p><img src="assets/demo.gif" width="820" alt="Cinematic walkthrough showing how an AI agent queries saved-library-mcp against a real 2,377-post DB and answers with exact cited timings"></p>
-<sub>24s cinematic AI-answer walkthrough (smooth 2.5D camera, temporal motion blur, real public craft reels, zero personal data). Download/watch <a href="assets/demo.mp4">assets/demo.mp4</a> (1280×720 H.264 + stereo SFX).</sub>
+<sub>13s cinematic AI-answer walkthrough (128 BPM continuous camera rig, 180° motion blur, real public craft reels, zero personal data). Download/watch <a href="assets/demo.mp4">assets/demo.mp4</a> (1280×720 H.264 + stereo SFX).</sub>
 
 </div>
 
