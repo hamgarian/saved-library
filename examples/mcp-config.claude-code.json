@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "saved-library": {
+      "command": "saved-library-mcp",
+      "env": {
+        "SAVED_LIBRARY_DB": "/absolute/path/to/your/data/library.db"
+      }
+    }
+  }
+}

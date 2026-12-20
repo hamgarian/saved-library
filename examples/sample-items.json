@@ -1,0 +1,691 @@
+{
+  "collections": [
+    {"id": "101", "name": "Game Feel"},
+    {"id": "102", "name": "Motion & Editing"},
+    {"id": "103", "name": "Shaders & VFX"},
+    {"id": "104", "name": "Dev Tools"}
+  ],
+  "items": [
+    {
+      "pk": "900000000000000001",
+      "code": "DEMO0001",
+      "source": "reel",
+      "url": "https://www.instagram.com/reel/DEMO0001/",
+      "user": "demo_framecraft",
+      "type": "reel",
+      "duration": 34.0,
+      "posted": "2026-03-02T10:00:00+00:00",
+      "saved_at": "2026-03-05T14:20:00+00:00",
+      "collections": ["101"],
+      "caption": "Three tweaks that make melee combat feel heavy in 30 seconds.",
+      "summary": "A concise breakdown showing how hit-stop, directional camera shake, and a two-frame white flash turn a flat sword swing into a weighty melee hit.",
+      "kind": "screen_tutorial",
+      "has_speech": true,
+      "language": "en",
+      "transcript": "First freeze both actors for 50 milliseconds on contact. Add a one-frame white flash, then kick the camera opposite the swing vector for 120 milliseconds.",
+      "useful_for": "technique-to-learn",
+      "watch": {
+        "point": "Weighty melee feedback comes from combining brief hit-stop, contrast flash, and directional recoil rather than bigger particle counts.",
+        "summary": "Demonstrates before-and-after melee hits in a 3D engine using a 50 ms hit-stop freeze, 2-frame white silhouette flash, and damped directional camera shake.",
+        "steps": [
+          "Pause attacker and target animation speed (0.0x) for 50 ms on confirmed hit.",
+          "Swap target material to emissive white for 2 frames at 60 fps (~33 ms).",
+          "Apply camera offset recoil of 0.35 units opposite the hit normal with exponential decay over 120 ms.",
+          "Spawn a tight spark burst angled 30 degrees behind the impact point."
+        ],
+        "insights": [
+          {"claim": "Hit-stop longer than 90 ms on light attacks makes controls feel sluggish instead of crisp.", "basis": "said"},
+          {"claim": "Directional shake reads much cleaner than random omnidirectional jitter.", "basis": "shown"}
+        ],
+        "tools": ["generic_3d_engine", "shader_graph"],
+        "timeline": [
+          {"t": "0:00-0:06", "visual": "Split-screen comparison of raw sword hit (left) vs tuned hit feedback (right).", "audio": "Sword clang with soft thud.", "text": "BEFORE / AFTER", "edit": "split_screen_breakdown"},
+          {"t": "0:06-0:18", "visual": "Timeline scrubber zoomed onto the 3-frame freeze window and white flash.", "audio": "Voiceover: 'First freeze both actors for 50 milliseconds on contact.'", "text": "HIT STOP: 50 ms", "edit": "punch_in"},
+          {"t": "0:18-0:34", "visual": "Camera recoil curve overlay on game viewport showing exponential decay.", "audio": "Voiceover explaining recoil decay.", "text": "DECAY: 120 ms", "edit": "hard_cut"}
+        ],
+        "tags": {
+          "subject": [{"tag": "game_feel", "confidence": "high", "basis": "seen"}, {"tag": "game_dev", "confidence": "high", "basis": "inferred"}, {"tag": "melee_combat", "confidence": "high", "basis": "seen"}],
+          "technique": [{"tag": "hit_stop", "confidence": "high", "basis": "read"}, {"tag": "screen_shake", "confidence": "high", "basis": "seen"}, {"tag": "impact_flash", "confidence": "high", "basis": "seen"}],
+          "tool": [{"tag": "shader_graph", "confidence": "medium", "basis": "seen"}],
+          "format": [{"tag": "split_screen_breakdown", "confidence": "high", "basis": "seen"}, {"tag": "tutorial", "confidence": "high", "basis": "inferred"}],
+          "editing": [{"tag": "hard_cut", "confidence": "high", "basis": "seen"}, {"tag": "text_overlay", "confidence": "high", "basis": "read"}],
+          "audio": [{"tag": "voiceover", "confidence": "high", "basis": "heard"}, {"tag": "sound_effects", "confidence": "high", "basis": "heard"}],
+          "tone": [{"tag": "informative", "confidence": "high", "basis": "inferred"}],
+          "intent": [{"tag": "teach", "confidence": "high", "basis": "inferred"}],
+          "meta": [{"tag": "has_tutorial_steps", "confidence": "high", "basis": "inferred"}, {"tag": "depth_walkthrough", "confidence": "high", "basis": "inferred"}]
+        }
+      }
+    },
+    {
+      "pk": "900000000000000002",
+      "code": "DEMO0002",
+      "source": "reel",
+      "url": "https://www.instagram.com/reel/DEMO0002/",
+      "user": "demo_framecraft",
+      "type": "reel",
+      "duration": 29.0,
+      "posted": "2026-03-04T10:00:00+00:00",
+      "saved_at": "2026-03-05T15:00:00+00:00",
+      "collections": ["101"],
+      "caption": "Quick repost: melee hit feedback tweaks with hit-stop and white flash.",
+      "summary": "A concise breakdown showing how hit-stop, directional camera shake, and a two-frame white flash make a sword swing feel heavy.",
+      "kind": "screen_tutorial",
+      "has_speech": true,
+      "language": "en",
+      "transcript": "Freeze both actors for 50 milliseconds on hit, flash white for two frames, and decay the camera shake.",
+      "useful_for": "technique-to-learn",
+      "watch": {
+        "point": "Near-duplicate take demonstrating hit-stop, flash, and camera recoil for melee combat.",
+        "summary": "Demonstrates before-and-after melee hits using a 50 ms hit-stop freeze, 2-frame white silhouette flash, and damped directional camera shake.",
+        "steps": [
+          "Pause animation speed for 50 ms on contact.",
+          "Flash target emissive white for 2 frames.",
+          "Decay directional camera recoil over 120 ms."
+        ],
+        "insights": [
+          {"claim": "Directional shake reads cleaner than random jitter.", "basis": "shown"}
+        ],
+        "tools": ["generic_3d_engine", "shader_graph"],
+        "timeline": [
+          {"t": "0:00-0:15", "visual": "Before/after sword impact comparison.", "audio": "Sword clang SFX.", "text": "HIT STOP: 50 ms", "edit": "split_screen_breakdown"}
+        ],
+        "tags": {
+          "subject": [{"tag": "game_feel", "confidence": "high", "basis": "seen"}, {"tag": "game_dev", "confidence": "high", "basis": "inferred"}, {"tag": "melee_combat", "confidence": "high", "basis": "seen"}],
+          "technique": [{"tag": "hit_stop", "confidence": "high", "basis": "read"}, {"tag": "screen_shake", "confidence": "high", "basis": "seen"}, {"tag": "impact_flash", "confidence": "high", "basis": "seen"}],
+          "tool": [{"tag": "shader_graph", "confidence": "medium", "basis": "seen"}],
+          "format": [{"tag": "split_screen_breakdown", "confidence": "high", "basis": "seen"}, {"tag": "tutorial", "confidence": "high", "basis": "inferred"}],
+          "editing": [{"tag": "hard_cut", "confidence": "high", "basis": "seen"}],
+          "audio": [{"tag": "voiceover", "confidence": "high", "basis": "heard"}],
+          "tone": [{"tag": "informative", "confidence": "high", "basis": "inferred"}],
+          "intent": [{"tag": "teach", "confidence": "high", "basis": "inferred"}],
+          "meta": [{"tag": "has_tutorial_steps", "confidence": "high", "basis": "inferred"}]
+        }
+      }
+    },
+    {
+      "pk": "900000000000000003",
+      "code": "DEMO0003",
+      "source": "reel",
+      "url": "https://www.instagram.com/reel/DEMO0003/",
+      "user": "demo_motionlab",
+      "type": "reel",
+      "duration": 22.0,
+      "posted": "2026-03-06T09:00:00+00:00",
+      "saved_at": "2026-03-07T09:15:00+00:00",
+      "collections": ["102"],
+      "caption": "Graph editor curve settings for crisp kinetic typography.",
+      "summary": "Shows speed-graph easing handles and 2-frame word stagger that give kinetic typography a snappy whip arrival without bounce.",
+      "kind": "screen_tutorial",
+      "has_speech": false,
+      "language": "none",
+      "transcript": "",
+      "useful_for": "technique-to-learn",
+      "watch": {
+        "point": "Sharp deceleration (85% incoming influence) beats symmetric ease-in-out for short-form kinetic titles.",
+        "summary": "Pairs the motion editor timeline, speed graph, and final vertical render to show asymmetric ease-out curves and 2-frame stagger on title cards.",
+        "steps": [
+          "Animate Y position from +90 px to 0 px over 10 frames at 30 fps.",
+          "Open Speed Graph and drag outgoing handle to 15% influence and incoming handle to 85% influence.",
+          "Offset each subsequent word layer by 2 frames.",
+          "Enable motion blur with shutter angle 180 degrees."
+        ],
+        "insights": [
+          {"claim": "Asymmetric 15/85 easing feels intentional and avoids floating text.", "basis": "shown"}
+        ],
+        "tools": ["motion_compositor"],
+        "timeline": [
+          {"t": "0:00-0:08", "visual": "Three-tier stack showing raw linear text, eased text, and speed graph curve.", "audio": "Minimal electronic beat.", "text": "15% / 85%", "edit": "timeline_reveal"},
+          {"t": "0:08-0:22", "visual": "Rendered kinetic title sequence with 2-frame word offsets.", "audio": "Subtle whoosh on phrase changes.", "text": "MOVE FAST / STOP CLEAN", "edit": "kinetic_typography"}
+        ],
+        "tags": {
+          "subject": [{"tag": "motion_design", "confidence": "high", "basis": "seen"}, {"tag": "typography", "confidence": "high", "basis": "seen"}],
+          "technique": [{"tag": "graph_editor", "confidence": "high", "basis": "seen"}, {"tag": "ease_out_curve", "confidence": "high", "basis": "read"}],
+          "tool": [{"tag": "motion_compositor", "confidence": "high", "basis": "seen"}],
+          "format": [{"tag": "timeline_reveal", "confidence": "high", "basis": "seen"}, {"tag": "tutorial", "confidence": "high", "basis": "inferred"}],
+          "editing": [{"tag": "kinetic_typography", "confidence": "high", "basis": "seen"}, {"tag": "text_overlay", "confidence": "high", "basis": "inferred"}, {"tag": "motion_blur", "confidence": "high", "basis": "seen"}],
+          "audio": [{"tag": "music_only", "confidence": "high", "basis": "heard"}, {"tag": "no_speech", "confidence": "high", "basis": "inferred"}],
+          "tone": [{"tag": "aesthetic", "confidence": "high", "basis": "seen"}],
+          "intent": [{"tag": "teach", "confidence": "high", "basis": "inferred"}],
+          "meta": [{"tag": "has_tutorial_steps", "confidence": "high", "basis": "inferred"}]
+        }
+      }
+    },
+    {
+      "pk": "900000000000000004",
+      "code": "DEMO0004",
+      "source": "reel",
+      "url": "https://www.instagram.com/reel/DEMO0004/",
+      "user": "demo_shaderbox",
+      "type": "reel",
+      "duration": 41.0,
+      "posted": "2026-03-08T12:00:00+00:00",
+      "saved_at": "2026-03-08T18:00:00+00:00",
+      "collections": ["103"],
+      "caption": "Glowing dissolve shader using simplex noise and smoothstep.",
+      "summary": "Walkthrough of a stylized dissolve shader combining 3D simplex noise, a 0.04 edge band via smoothstep, and HDR orange rim emission.",
+      "kind": "screen_tutorial",
+      "has_speech": true,
+      "language": "en",
+      "transcript": "Sample noise at scale 6.5, compare against dissolve threshold, and multiply the 0.04 band by an HDR orange color.",
+      "useful_for": "technique-to-learn",
+      "watch": {
+        "point": "Using a narrow smoothstep edge band creates a clean burning dissolve without harsh aliasing.",
+        "summary": "Demonstrates a reusable dissolve shader node network with exact noise scale, threshold range, edge width, and HDR emission multiplier.",
+        "steps": [
+          "Feed object-space coordinates into Simplex Noise at scale 6.5.",
+          "Discard fragments where noise < threshold (animated 0.0 to 1.0).",
+          "Compute edge mask with smoothstep(threshold, threshold + 0.04, noise).",
+          "Tint the inverted edge mask with HDR color (3.5, 0.9, 0.15) into Emission."
+        ],
+        "insights": [
+          {"claim": "Object-space noise prevents the dissolve pattern from sliding when the mesh moves.", "basis": "said"}
+        ],
+        "tools": ["shader_graph", "blender"],
+        "timeline": [
+          {"t": "0:00-0:15", "visual": "Rotating bust dissolving cleanly into glowing embers.", "audio": "Soft crackle SFX.", "text": "DISSOLVE SHADER", "edit": "showcase"},
+          {"t": "0:15-0:41", "visual": "Node graph close-up highlighting Smoothstep 0.04 width and HDR emission.", "audio": "Voiceover reading exact values.", "text": "SCALE 6.5 | EDGE 0.04", "edit": "screen_recording"}
+        ],
+        "tags": {
+          "subject": [{"tag": "vfx", "confidence": "high", "basis": "seen"}, {"tag": "shaders", "confidence": "high", "basis": "seen"}, {"tag": "3d", "confidence": "high", "basis": "inferred"}],
+          "technique": [{"tag": "dissolve_shader", "confidence": "high", "basis": "seen"}, {"tag": "simplex_noise", "confidence": "high", "basis": "read"}],
+          "tool": [{"tag": "blender", "confidence": "high", "basis": "seen"}, {"tag": "shader_graph", "confidence": "high", "basis": "seen"}],
+          "format": [{"tag": "screen_recording", "confidence": "high", "basis": "seen"}, {"tag": "tutorial", "confidence": "high", "basis": "inferred"}],
+          "editing": [{"tag": "text_overlay", "confidence": "high", "basis": "read"}],
+          "audio": [{"tag": "voiceover", "confidence": "high", "basis": "heard"}],
+          "tone": [{"tag": "informative", "confidence": "high", "basis": "inferred"}],
+          "intent": [{"tag": "teach", "confidence": "high", "basis": "inferred"}],
+          "meta": [{"tag": "has_tutorial_steps", "confidence": "high", "basis": "inferred"}]
+        }
+      }
+    },
+    {
+      "pk": "900000000000000005",
+      "code": "DEMO0005",
+      "source": "reel",
+      "url": "https://www.instagram.com/reel/DEMO0005/",
+      "user": "demo_indocraft",
+      "type": "reel",
+      "duration": 26.0,
+      "posted": "2026-03-09T11:00:00+00:00",
+      "saved_at": "2026-03-09T12:00:00+00:00",
+      "collections": ["102"],
+      "caption": "Cara bikin transisi match cut biar editan video makin mulus.",
+      "summary": "Tutorial berbahasa Indonesia tentang menyamakan arah gerak dan bentuk objek di frame terakhir dan pertama untuk transisi match cut yang mulus.",
+      "kind": "talking",
+      "has_speech": true,
+      "language": "id",
+      "transcript": "Kunci match cut ada di posisi tengah objek dan arah kamera yang sama persis di tiga frame sebelum dan sesudah potongan.",
+      "useful_for": "technique-to-learn",
+      "watch": {
+        "point": "Match cuts land smoothly when object screen position and motion direction align across the cut.",
+        "summary": "Indonesian editing breakdown demonstrating circular object matching with onion-skin alignment guides at 50% opacity.",
+        "steps": [
+          "Enable safe-zone crosshair overlay on both clips.",
+          "Place the outgoing circular subject and incoming circular subject on the exact same center coordinates.",
+          "Match zoom speed across the last 3 frames of clip A and first 3 frames of clip B.",
+          "Add a subtle whoosh peaked right on the cut frame."
+        ],
+        "insights": [
+          {"claim": "Alignment across 3 frames before and after the cut hides slight lighting mismatches.", "basis": "said"}
+        ],
+        "tools": ["davinci_resolve"],
+        "timeline": [
+          {"t": "0:00-0:10", "visual": "Coffee cup top-down shot morphing into spinning vinyl record.", "audio": "Indonesian voiceover with whoosh SFX.", "text": "MATCH CUT MULUS", "edit": "match_cut"},
+          {"t": "0:10-0:26", "visual": "Editor viewport showing 50% opacity overlay alignment.", "audio": "Voiceover explaining crosshair center.", "text": "OPACITY 50%", "edit": "split_screen_breakdown"}
+        ],
+        "tags": {
+          "subject": [{"tag": "video_editing", "confidence": "high", "basis": "seen"}],
+          "technique": [{"tag": "onion_skin_alignment", "confidence": "high", "basis": "seen"}],
+          "tool": [{"tag": "davinci_resolve", "confidence": "high", "basis": "seen"}],
+          "format": [{"tag": "tutorial", "confidence": "high", "basis": "inferred"}, {"tag": "talking_head", "confidence": "medium", "basis": "seen"}],
+          "editing": [{"tag": "match_cut", "confidence": "high", "basis": "seen"}, {"tag": "text_overlay", "confidence": "high", "basis": "read"}],
+          "audio": [{"tag": "voiceover", "confidence": "high", "basis": "heard"}, {"tag": "lang_indonesian", "confidence": "high", "basis": "heard"}, {"tag": "whoosh_sfx", "confidence": "high", "basis": "heard"}],
+          "tone": [{"tag": "casual", "confidence": "high", "basis": "inferred"}, {"tag": "informative", "confidence": "high", "basis": "inferred"}],
+          "intent": [{"tag": "teach", "confidence": "high", "basis": "inferred"}],
+          "meta": [{"tag": "has_tutorial_steps", "confidence": "high", "basis": "inferred"}]
+        }
+      }
+    },
+    {
+      "pk": "900000000000000006",
+      "code": "DEMO0006",
+      "source": "reel",
+      "url": "https://www.instagram.com/reel/DEMO0006/",
+      "user": "demo_audioworks",
+      "type": "reel",
+      "duration": 31.0,
+      "posted": "2026-03-10T08:00:00+00:00",
+      "saved_at": "2026-03-10T10:00:00+00:00",
+      "collections": ["102"],
+      "caption": "Three-layer sound effect stack for UI button clicks.",
+      "summary": "Breaks down crisp interface sound effects into transient click, tonal body, and low-end thump layered with a high-pass filter.",
+      "kind": "screen_tutorial",
+      "has_speech": true,
+      "language": "en",
+      "transcript": "Layer a short wood click, a sine blip pitched down three semitones, and duck the music bed by 3 dB.",
+      "useful_for": "technique-to-learn",
+      "watch": {
+        "point": "Separating click transient, pitch body, and subtle reverb tail makes UI sounds feel tactile without clipping.",
+        "summary": "Demonstrates a three-layer SFX recipe for UI clicks with exact filter cutoffs and dB levels.",
+        "steps": [
+          "Track 1 (transient): 12 ms tactile click high-passed at 900 Hz.",
+          "Track 2 (body): short sine sweep from 520 Hz to 310 Hz over 45 ms at -12 dB.",
+          "Track 3 (air): micro-room tail capped at 180 ms decay.",
+          "Sidechain background music down 3 dB for 80 ms on big confirms."
+        ],
+        "insights": [
+          {"claim": "High-passing transients prevents muddy buildup on rapid hovers.", "basis": "said"}
+        ],
+        "tools": ["audio_daw"],
+        "timeline": [
+          {"t": "0:00-0:12", "visual": "DAW tracks soloed one by one over a button press animation.", "audio": "Isolated click, tone, tail, then full stack.", "text": "3 LAYER SFX", "edit": "screen_recording"}
+        ],
+        "tags": {
+          "subject": [{"tag": "sound_design", "confidence": "high", "basis": "seen"}, {"tag": "ui_design", "confidence": "high", "basis": "seen"}],
+          "technique": [{"tag": "audio_layering", "confidence": "high", "basis": "seen"}, {"tag": "pitch_shifting", "confidence": "medium", "basis": "heard"}],
+          "tool": [{"tag": "audio_daw", "confidence": "high", "basis": "seen"}],
+          "format": [{"tag": "screen_recording", "confidence": "high", "basis": "seen"}, {"tag": "tutorial", "confidence": "high", "basis": "inferred"}],
+          "editing": [{"tag": "hard_cut", "confidence": "medium", "basis": "seen"}],
+          "audio": [{"tag": "sound_effects", "confidence": "high", "basis": "heard"}, {"tag": "voiceover", "confidence": "high", "basis": "heard"}],
+          "tone": [{"tag": "informative", "confidence": "high", "basis": "inferred"}],
+          "intent": [{"tag": "teach", "confidence": "high", "basis": "inferred"}],
+          "meta": [{"tag": "has_tutorial_steps", "confidence": "high", "basis": "inferred"}]
+        }
+      }
+    },
+    {
+      "pk": "900000000000000007",
+      "code": "DEMO0007",
+      "source": "reel",
+      "url": "https://www.instagram.com/reel/DEMO0007/",
+      "user": "demo_framecraft",
+      "type": "reel",
+      "duration": 27.0,
+      "posted": "2026-03-11T08:00:00+00:00",
+      "saved_at": "2026-03-11T09:00:00+00:00",
+      "collections": ["101"],
+      "caption": "Coyote time and jump buffering in 20 lines of code.",
+      "summary": "Explains 100 ms coyote time and 120 ms jump input buffering so platformer controls forgive near-edge jumps.",
+      "kind": "screen_tutorial",
+      "has_speech": true,
+      "language": "en",
+      "transcript": "Track time since grounded and time since jump pressed; fire the jump whenever both timers are inside their grace window.",
+      "useful_for": "technique-to-learn",
+      "watch": {
+        "point": "Tiny grace windows make platformers feel responsive without looking unfair.",
+        "summary": "Side-by-side platformer clip showing missed ledge jumps vs smooth jumps using coyote time (100 ms) and jump buffering (120 ms).",
+        "steps": [
+          "Reset coyote_timer = 0.10 while grounded; count down in mid-air.",
+          "Reset jump_buffer = 0.12 whenever Jump is pressed.",
+          "Trigger jump when coyote_timer > 0 and jump_buffer > 0, then zero both."
+        ],
+        "insights": [
+          {"claim": "Most players call buffered jumps 'tight controls' even without knowing the timers exist.", "basis": "said"}
+        ],
+        "tools": ["generic_2d_engine"],
+        "timeline": [
+          {"t": "0:00-0:10", "visual": "Character running off platform edge and jumping cleanly mid-air.", "audio": "Crisp jump SFX.", "text": "COYOTE: 100 ms", "edit": "split_screen_breakdown"}
+        ],
+        "tags": {
+          "subject": [{"tag": "game_feel", "confidence": "high", "basis": "seen"}, {"tag": "game_dev", "confidence": "high", "basis": "inferred"}, {"tag": "platformer", "confidence": "high", "basis": "seen"}],
+          "technique": [{"tag": "coyote_time", "confidence": "high", "basis": "read"}, {"tag": "jump_buffering", "confidence": "high", "basis": "read"}],
+          "tool": [{"tag": "generic_2d_engine", "confidence": "high", "basis": "seen"}],
+          "format": [{"tag": "tutorial", "confidence": "high", "basis": "inferred"}, {"tag": "split_screen_breakdown", "confidence": "high", "basis": "seen"}],
+          "editing": [{"tag": "text_overlay", "confidence": "high", "basis": "read"}],
+          "audio": [{"tag": "voiceover", "confidence": "high", "basis": "heard"}],
+          "tone": [{"tag": "informative", "confidence": "high", "basis": "inferred"}],
+          "intent": [{"tag": "teach", "confidence": "high", "basis": "inferred"}],
+          "meta": [{"tag": "has_tutorial_steps", "confidence": "high", "basis": "inferred"}]
+        }
+      }
+    },
+    {
+      "pk": "900000000000000008",
+      "code": "DEMO0008",
+      "source": "reel",
+      "url": "https://www.instagram.com/reel/DEMO0008/",
+      "user": "demo_shaderbox",
+      "type": "reel",
+      "duration": 38.0,
+      "posted": "2026-03-12T10:00:00+00:00",
+      "saved_at": "2026-03-12T11:00:00+00:00",
+      "collections": ["103"],
+      "caption": "Retro CRT scanlines + subtle chromatic aberration post-process.",
+      "summary": "Builds a lightweight CRT screen shader with sine scanlines, radial barrel curvature, and 1.2 px RGB channel offset.",
+      "kind": "screen_tutorial",
+      "has_speech": false,
+      "language": "none",
+      "transcript": "",
+      "useful_for": "idea-to-build",
+      "watch": {
+        "point": "Subtle curvature and 1 px RGB shift read nostalgic without destroying small text readability.",
+        "summary": "Demonstrates a retro CRT post-process shader keeping UI text legible.",
+        "steps": [
+          "Apply radial UV warp k = 0.04 for gentle glass curvature.",
+          "Offset red UV +0.0012 and blue UV -0.0012 horizontally.",
+          "Multiply brightness by 0.92 + 0.08 * sin(uv.y * height * pi)."
+        ],
+        "insights": [
+          {"claim": "Keeping scanline contrast below 16% avoids moire flicker on mobile screens.", "basis": "shown"}
+        ],
+        "tools": ["shader_graph"],
+        "timeline": [
+          {"t": "0:00-0:18", "visual": "Pixel-art title screen toggling CRT shader off and on.", "audio": "Chiptune loop.", "text": "CRT CURVATURE: 0.04", "edit": "before_and_after"}
+        ],
+        "tags": {
+          "subject": [{"tag": "vfx", "confidence": "high", "basis": "seen"}, {"tag": "shaders", "confidence": "high", "basis": "seen"}, {"tag": "pixel_art", "confidence": "high", "basis": "seen"}],
+          "technique": [{"tag": "chromatic_aberration", "confidence": "high", "basis": "read"}, {"tag": "scanlines", "confidence": "high", "basis": "read"}],
+          "tool": [{"tag": "shader_graph", "confidence": "high", "basis": "seen"}],
+          "format": [{"tag": "before_and_after", "confidence": "high", "basis": "seen"}, {"tag": "tutorial", "confidence": "high", "basis": "inferred"}],
+          "editing": [{"tag": "text_overlay", "confidence": "high", "basis": "read"}],
+          "audio": [{"tag": "genre_chiptune", "confidence": "high", "basis": "heard"}, {"tag": "music_only", "confidence": "high", "basis": "heard"}],
+          "tone": [{"tag": "nostalgic", "confidence": "high", "basis": "inferred"}],
+          "intent": [{"tag": "teach", "confidence": "high", "basis": "inferred"}],
+          "meta": [{"tag": "has_tutorial_steps", "confidence": "high", "basis": "inferred"}]
+        }
+      }
+    },
+    {
+      "pk": "900000000000000009",
+      "code": "DEMO0009",
+      "source": "reel",
+      "url": "https://www.instagram.com/reel/DEMO0009/",
+      "user": "demo_sqlforge",
+      "type": "reel",
+      "duration": 45.0,
+      "posted": "2026-03-13T14:00:00+00:00",
+      "saved_at": "2026-03-13T15:00:00+00:00",
+      "collections": ["104"],
+      "caption": "Hybrid BM25 + vector search in pure SQLite with RRF.",
+      "summary": "Explains Reciprocal Rank Fusion combining SQLite FTS5 BM25 rankings with dense cosine similarity vectors in under 20 lines of Python.",
+      "kind": "screen_tutorial",
+      "has_speech": true,
+      "language": "en",
+      "transcript": "Use reciprocal rank fusion with k equal to 60 so exact keyword hits and semantic neighbors combine without score-scale hacks.",
+      "useful_for": "idea-to-build",
+      "watch": {
+        "point": "RRF avoids calibrating mismatched BM25 and cosine score scales.",
+        "summary": "Shows how to fuse FTS5 BM25 results with embedding cosine rankings using `1 / (60 + rank)`.",
+        "steps": [
+          "Create an FTS5 virtual table with `tokenize=\"unicode61 remove_diacritics 2\"`.",
+          "Normalize embeddings to unit float32 vectors stored as SQLite blobs.",
+          "Score each candidate with sum of `1 / (60 + rank)` across lexical and vector lists."
+        ],
+        "insights": [
+          {"claim": "SQLite handles tens of thousands of small float32 vectors comfortably in memory via numpy matmul.", "basis": "said"}
+        ],
+        "tools": ["sqlite", "python"],
+        "timeline": [
+          {"t": "0:00-0:20", "visual": "Terminal running hybrid query returning keyword + semantic hits.", "audio": "Voiceover explaining RRF.", "text": "RRF: 1 / (60 + rank)", "edit": "screen_recording"}
+        ],
+        "tags": {
+          "subject": [{"tag": "programming", "confidence": "high", "basis": "seen"}, {"tag": "search", "confidence": "high", "basis": "seen"}],
+          "technique": [{"tag": "hybrid_search", "confidence": "high", "basis": "read"}, {"tag": "reciprocal_rank_fusion", "confidence": "high", "basis": "read"}],
+          "tool": [{"tag": "sqlite", "confidence": "high", "basis": "seen"}, {"tag": "python", "confidence": "high", "basis": "seen"}],
+          "format": [{"tag": "screen_recording", "confidence": "high", "basis": "seen"}, {"tag": "tutorial", "confidence": "high", "basis": "inferred"}],
+          "editing": [{"tag": "text_overlay", "confidence": "high", "basis": "read"}],
+          "audio": [{"tag": "voiceover", "confidence": "high", "basis": "heard"}],
+          "tone": [{"tag": "informative", "confidence": "high", "basis": "inferred"}],
+          "intent": [{"tag": "teach", "confidence": "high", "basis": "inferred"}],
+          "meta": [{"tag": "has_tutorial_steps", "confidence": "high", "basis": "inferred"}]
+        }
+      }
+    },
+    {
+      "pk": "900000000000000010",
+      "code": "DEMO0010",
+      "source": "reel",
+      "url": "https://www.instagram.com/reel/DEMO0010/",
+      "user": "demo_motionlab",
+      "type": "reel",
+      "duration": 18.0,
+      "posted": "2026-03-14T10:00:00+00:00",
+      "saved_at": "2026-03-14T12:00:00+00:00",
+      "collections": ["102"],
+      "caption": "Speed ramp showcase synced to snare hits.",
+      "summary": "Fast-cut montage demonstrating speed ramps from 400% to 40% aligned to snare transients with optical flow blending.",
+      "kind": "music_visuals",
+      "has_speech": false,
+      "language": "none",
+      "transcript": "",
+      "useful_for": "video-format-to-copy",
+      "watch": {
+        "point": "Sharp ramps drop into slow motion right on the beat so visual peaks lock to audio.",
+        "summary": "Demonstrates beat-synced speed ramping between handheld motion shots.",
+        "steps": [
+          "Drop audio markers on every snare hit.",
+          "Ramp footage up to 400% across the middle third between markers and down to 40% on the marker."
+        ],
+        "insights": [
+          {"claim": "Speed ramps look smoother when whip direction matches across the cut.", "basis": "shown"}
+        ],
+        "tools": ["davinci_resolve"],
+        "timeline": [
+          {"t": "0:00-0:18", "visual": "Urban architecture shots accelerating into crisp slow-mo holds.", "audio": "Electronic beat with crisp snares.", "text": "400% -> 40%", "edit": "speed_ramp"}
+        ],
+        "tags": {
+          "subject": [{"tag": "video_editing", "confidence": "high", "basis": "seen"}, {"tag": "color_grading", "confidence": "medium", "basis": "seen"}],
+          "technique": [{"tag": "optical_flow", "confidence": "medium", "basis": "inferred"}],
+          "tool": [{"tag": "davinci_resolve", "confidence": "high", "basis": "seen"}],
+          "format": [{"tag": "montage", "confidence": "high", "basis": "seen"}, {"tag": "showcase", "confidence": "high", "basis": "seen"}],
+          "editing": [{"tag": "speed_ramp", "confidence": "high", "basis": "seen"}, {"tag": "beat_sync", "confidence": "high", "basis": "heard"}],
+          "audio": [{"tag": "music_only", "confidence": "high", "basis": "heard"}, {"tag": "genre_electronic", "confidence": "high", "basis": "heard"}],
+          "tone": [{"tag": "hype", "confidence": "high", "basis": "inferred"}],
+          "intent": [{"tag": "showcase", "confidence": "high", "basis": "inferred"}],
+          "meta": [{"tag": "has_tutorial_steps", "confidence": "high", "basis": "inferred"}]
+        }
+      }
+    },
+    {
+      "pk": "900000000000000011",
+      "code": "DEMO0011",
+      "source": "youtube",
+      "url": "https://www.youtube.com/watch?v=DEMO0011",
+      "user": "demo_sqlforge",
+      "type": "video",
+      "duration": 185.0,
+      "posted": "2026-03-15T10:00:00+00:00",
+      "saved_at": "2026-03-15T10:30:00+00:00",
+      "collections": ["104"],
+      "caption": "Designing safe MCP servers with prompt-injection boundaries.",
+      "summary": "Walkthrough of separating trusted server facts from untrusted user/post text in MCP tool responses using explicit data fences.",
+      "kind": "screen_tutorial",
+      "has_speech": true,
+      "language": "en",
+      "transcript": "Never mix untrusted scraped text with tool instructions. Put metadata in server and raw text inside post_data with a fence warning.",
+      "useful_for": "idea-to-build",
+      "watch": {
+        "point": "Structured JSON envelopes reduce prompt-injection risk when agents read third-party archives.",
+        "summary": "Demonstrates designing MCP tool schemas with explicit `server` vs `post_data` envelopes and undoable write logs.",
+        "steps": [
+          "Split every tool response into `server` (trusted facts), `post_data` (untrusted text), and `fence`.",
+          "Require a human-readable `reason` on every mutating tool call.",
+          "Record writes in an append-only audit table with an `undo(change_id)` tool."
+        ],
+        "insights": [
+          {"claim": "ToolAnnotations readOnlyHint lets clients auto-approve lookups while gating writes.", "basis": "said"}
+        ],
+        "tools": ["python", "mcp"],
+        "timeline": [
+          {"t": "0:00-1:20", "visual": "Diagram showing client, MCP server, and fenced response payload.", "audio": "Voiceover explaining data vs instruction separation.", "text": "server / post_data / fence", "edit": "screen_recording"}
+        ],
+        "tags": {
+          "subject": [{"tag": "ai_agent", "confidence": "high", "basis": "seen"}, {"tag": "cybersecurity", "confidence": "high", "basis": "seen"}, {"tag": "programming", "confidence": "high", "basis": "inferred"}],
+          "technique": [{"tag": "prompt_injection_defense", "confidence": "high", "basis": "read"}],
+          "tool": [{"tag": "python", "confidence": "high", "basis": "seen"}, {"tag": "mcp", "confidence": "high", "basis": "read"}],
+          "format": [{"tag": "tutorial", "confidence": "high", "basis": "inferred"}, {"tag": "video_essay", "confidence": "medium", "basis": "seen"}],
+          "editing": [{"tag": "graphic_overlay", "confidence": "high", "basis": "seen"}],
+          "audio": [{"tag": "voiceover", "confidence": "high", "basis": "heard"}],
+          "tone": [{"tag": "informative", "confidence": "high", "basis": "inferred"}],
+          "intent": [{"tag": "teach", "confidence": "high", "basis": "inferred"}],
+          "meta": [{"tag": "has_tutorial_steps", "confidence": "high", "basis": "inferred"}]
+        }
+      }
+    },
+    {
+      "pk": "900000000000000012",
+      "code": "DEMO0012",
+      "source": "video",
+      "url": "file:///demo/color-grading-lut.mp4",
+      "user": "local",
+      "type": "video",
+      "duration": 52.0,
+      "posted": "2026-03-16T08:00:00+00:00",
+      "saved_at": "2026-03-16T08:05:00+00:00",
+      "collections": ["102"],
+      "caption": "Local clip: warm highlights and cool shadow split-toning recipe.",
+      "summary": "Local reference video demonstrating gentle teal-orange split toning using lift/gamma/gain wheels and vectorscope skin-tone check.",
+      "kind": "screen_tutorial",
+      "has_speech": true,
+      "language": "en",
+      "transcript": "Push shadows slightly cool, warm midtones along the skin-tone line, and roll off highlights softly.",
+      "useful_for": "technique-to-learn",
+      "watch": {
+        "point": "Checking the vectorscope keeps split-toning natural instead of oversaturated.",
+        "summary": "Shows a 3-node color grading pipeline for balanced warm highlights and cool shadows.",
+        "steps": [
+          "Node 1: balance exposure and white point first.",
+          "Node 2: nudge Lift slightly toward blue-cyan (-0.02 B offset) and Gain toward warm amber.",
+          "Node 3: verify skin tones sit along the vectorscope indicator line."
+        ],
+        "insights": [
+          {"claim": "Always normalize exposure before adding creative LUTs or split-toning.", "basis": "said"}
+        ],
+        "tools": ["davinci_resolve"],
+        "timeline": [
+          {"t": "0:00-0:25", "visual": "Color wheels and vectorscope alongside outdoor portrait.", "audio": "Voiceover describing wheel offsets.", "text": "LIFT / GAIN / VECTORSCOPE", "edit": "split_screen_breakdown"}
+        ],
+        "tags": {
+          "subject": [{"tag": "video_editing", "confidence": "high", "basis": "seen"}, {"tag": "color_grading", "confidence": "high", "basis": "seen"}],
+          "technique": [{"tag": "color_grading", "confidence": "high", "basis": "seen"}, {"tag": "split_toning", "confidence": "high", "basis": "read"}],
+          "tool": [{"tag": "davinci_resolve", "confidence": "high", "basis": "seen"}],
+          "format": [{"tag": "tutorial", "confidence": "high", "basis": "inferred"}, {"tag": "split_screen_breakdown", "confidence": "high", "basis": "seen"}],
+          "editing": [{"tag": "text_overlay", "confidence": "high", "basis": "read"}],
+          "audio": [{"tag": "voiceover", "confidence": "high", "basis": "heard"}],
+          "tone": [{"tag": "informative", "confidence": "high", "basis": "inferred"}],
+          "intent": [{"tag": "teach", "confidence": "high", "basis": "inferred"}],
+          "meta": [{"tag": "has_tutorial_steps", "confidence": "high", "basis": "inferred"}]
+        }
+      }
+    },
+    {
+      "pk": "900000000000000013",
+      "code": "DEMO0013",
+      "source": "reel",
+      "url": "https://www.instagram.com/reel/DEMO0013/",
+      "user": "demo_memepage",
+      "type": "reel",
+      "duration": 9.0,
+      "posted": "2026-03-17T08:00:00+00:00",
+      "saved_at": "2026-03-17T09:00:00+00:00",
+      "collections": [],
+      "caption": "When you fix one bug and break three tests.",
+      "summary": "Short comedic meme about fixing a single line of code and watching a test suite fail.",
+      "kind": "meme",
+      "has_speech": false,
+      "language": "none",
+      "transcript": "",
+      "useful_for": "reference-only",
+      "watch": {
+        "point": "Relatable developer joke for entertainment only (filtered out by craft_only=True).",
+        "summary": "A 9-second meme reel showing a surprised cat reacting to red console errors.",
+        "steps": [],
+        "insights": [],
+        "tools": [],
+        "timeline": [
+          {"t": "0:00-0:09", "visual": "Cat staring at scrolling red test failure output.", "audio": "Dramatic vine boom.", "text": "ONE SMALL REFACTOR", "edit": "static_shot"}
+        ],
+        "tags": {
+          "subject": [{"tag": "meme", "confidence": "high", "basis": "seen"}, {"tag": "programming", "confidence": "medium", "basis": "read"}],
+          "technique": [],
+          "tool": [],
+          "format": [{"tag": "meme", "confidence": "high", "basis": "seen"}],
+          "editing": [{"tag": "text_overlay", "confidence": "high", "basis": "read"}],
+          "audio": [{"tag": "sound_effects", "confidence": "high", "basis": "heard"}, {"tag": "no_speech", "confidence": "high", "basis": "inferred"}],
+          "tone": [{"tag": "humorous", "confidence": "high", "basis": "inferred"}],
+          "intent": [{"tag": "entertain", "confidence": "high", "basis": "inferred"}],
+          "meta": [{"tag": "low_information", "confidence": "high", "basis": "inferred"}]
+        }
+      }
+    },
+    {
+      "pk": "900000000000000014",
+      "code": "DEMO0014",
+      "source": "reel",
+      "url": "https://www.instagram.com/reel/DEMO0014/",
+      "user": "demo_mindset",
+      "type": "reel",
+      "duration": 20.0,
+      "posted": "2026-03-18T08:00:00+00:00",
+      "saved_at": "2026-03-18T08:30:00+00:00",
+      "collections": [],
+      "caption": "Morning routine habits for better focus.",
+      "summary": "Brief self-improvement advice video about writing down three daily priorities before checking email.",
+      "kind": "talking",
+      "has_speech": true,
+      "language": "en",
+      "transcript": "Write down your top three priorities before opening any messages.",
+      "useful_for": "reference-only",
+      "watch": {
+        "point": "General productivity advice (excluded by craft_only=True because subject includes self_improvement).",
+        "summary": "Talking-head clip recommending a short morning focus checklist.",
+        "steps": ["Write three daily goals before checking messages."],
+        "insights": [{"claim": "Protecting the first 30 minutes improves focus.", "basis": "said"}],
+        "tools": [],
+        "timeline": [
+          {"t": "0:00-0:20", "visual": "Speaker at desk holding a notebook.", "audio": "Spoken advice.", "text": "3 PRIORITIES", "edit": "jump_cut"}
+        ],
+        "tags": {
+          "subject": [{"tag": "self_improvement", "confidence": "high", "basis": "inferred"}, {"tag": "productivity", "confidence": "high", "basis": "inferred"}],
+          "technique": [],
+          "tool": [],
+          "format": [{"tag": "talking_head", "confidence": "high", "basis": "seen"}],
+          "editing": [{"tag": "jump_cut", "confidence": "high", "basis": "seen"}],
+          "audio": [{"tag": "voiceover", "confidence": "high", "basis": "heard"}],
+          "tone": [{"tag": "motivational", "confidence": "high", "basis": "inferred"}],
+          "intent": [{"tag": "teach", "confidence": "high", "basis": "inferred"}],
+          "meta": []
+        }
+      }
+    },
+    {
+      "pk": "900000000000000015",
+      "code": "DEMO0015",
+      "source": "reel",
+      "url": "https://www.instagram.com/p/DEMO0015/",
+      "user": "demo_shaderbox",
+      "type": "photo",
+      "duration": null,
+      "posted": "2026-03-19T08:00:00+00:00",
+      "saved_at": "2026-03-19T09:00:00+00:00",
+      "collections": ["103"],
+      "caption": "Lighting cheat sheet photo (not yet analyzed in phase 2).",
+      "summary": "Single infographic photo summarizing three-point lighting ratios (thin demo item).",
+      "kind": "photo",
+      "has_speech": false,
+      "language": "en",
+      "transcript": "",
+      "useful_for": "reference-only",
+      "watch": null
+    }
+  ],
+  "notes": [
+    {
+      "item_id": "reel:DEMO0001",
+      "kind": "worked",
+      "text": "Tested 50 ms hit-stop with 120 ms recoil in a prototype arena; clearly punchier than raw swings.",
+      "artifact": "demo://arena-prototype",
+      "agent": "demo-seed"
+    }
+  ],
+  "pilots": [
+    {
+      "name": "demo-hit-feedback",
+      "verdict": "kept",
+      "reason": "Demo pilot showing how verified verdicts attach to source items.",
+      "items": ["reel:DEMO0001", "reel:DEMO0007"],
+      "skill": null,
+      "log": null
+    }
+  ]
+}

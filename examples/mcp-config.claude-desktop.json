@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "saved-library": {
+      "command": "python",
+      "args": ["-m", "saved_library.library_mcp"],
+      "env": {
+        "SAVED_LIBRARY_DB": "/absolute/path/to/your/data/library.db"
+      }
+    }
+  }
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste test</title>
+<style>
+  :root { color-scheme: light; --paper:#fdf6e3; --white:#fffdf7; --ink:#111; --muted:#6b6455; --green:#8ee6a1; --red:#ff5c5c; --blue:#7cb8ff; --yellow:#ffd93d;
+          --font-display:"Archivo Black","Arial Black",Impact,sans-serif; --font-body:"Segoe UI",system-ui,sans-serif; --font-mono:ui-monospace,Consolas,monospace; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --paper:#17161a; --white:#222027; --ink:#f3efe4; --muted:#a49d8f; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:14px/1.5 var(--font-body); }
+  main { max-width:1180px; margin:0 auto; padding:18px 16px 60px; }
+  h1 { margin:0 0 4px; font:900 24px/1.1 var(--font-display); }
+  .intro { max-width:75ch; color:var(--muted); margin:0 0 12px; }
+  .progress { font:700 12px var(--font-mono); color:var(--muted); }
+  nav { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+  nav button { font:700 12px var(--font-mono); padding:7px 10px; border:2px solid var(--ink); border-radius:6px; background:var(--white); color:var(--ink); cursor:pointer; }
+  nav button[aria-current="true"] { background:var(--yellow); color:#111; box-shadow:3px 3px 0 var(--ink); }
+  nav button.done { border-color:var(--green); }
+  .req { background:var(--white); border:2px solid var(--ink); border-radius:8px; padding:8px 12px; margin-bottom:12px; }
+  .row { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
+  @media (max-width: 900px) { .row { grid-template-columns:1fr; } }
+  .v { background:var(--white); border:3px solid var(--ink); border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .v.best { border-color:var(--green); box-shadow:0 0 0 3px var(--green); } .v.worst { border-color:var(--red); box-shadow:0 0 0 3px var(--red); }
+  .v h3 { margin:0; font:900 16px var(--font-display); }
+  pre { white-space:pre-wrap; word-wrap:break-word; margin:0; font:inherit; max-height:520px; overflow:auto; }
+  iframe { width:100%; height:560px; border:2px solid var(--ink); border-radius:6px; background:#fff; }
+  .picks { display:flex; gap:6px; }
+  .picks button { flex:1; font:700 12px var(--font-mono); padding:9px; border:2px solid var(--ink); border-radius:6px; background:var(--paper); color:var(--ink); cursor:pointer; }
+  .picks .b[aria-pressed="true"] { background:var(--green); color:#111; } .picks .w[aria-pressed="true"] { background:var(--red); color:#111; }
+  button:focus-visible, textarea:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .foot { margin-top:14px; display:grid; gap:8px; max-width:700px; }
+  textarea { width:100%; min-height:70px; padding:8px; font:14px var(--font-body); border:2px solid var(--ink); border-radius:6px; background:var(--white); color:var(--ink); }
+  .save { font:700 14px var(--font-mono); padding:11px; border:3px solid var(--ink); border-radius:6px; background:var(--yellow); color:#111; cursor:pointer; box-shadow:4px 4px 0 var(--ink); }
+  .status { font:700 12px var(--font-mono); min-height:1.4em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Taste test</h1>
+  <p class="intro">Same request, three answers, in random order. For each request, mark the BEST and the WORST one, by your own taste: which would you actually use or post? A few words on why helps most. Judge only what you see; nothing says how each was made.</p>
+  <div class="progress" id="progress"></div>
+  <nav id="nav" aria-label="Requests"></nav>
+  <div class="req" id="req"></div>
+  <div class="row" id="row"></div>
+  <div class="foot">
+    <label for="note" style="color:var(--muted);font:600 12px var(--font-mono)">Why? (optional)</label>
+    <textarea id="note" placeholder="e.g. #2 feels written by a person; #1 is generic; #3 is ugly"></textarea>
+    <button class="save" id="save">Save this one</button>
+    <div class="status" id="status" role="status"></div>
+  </div>
+</main>
+<script>
+let tasks = [], saved = {}, i = 0, best = null, worst = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function show(n) {
+  i = n; const t = tasks[i], s = saved[t.task] || {};
+  best = s.best || null; worst = s.worst || null; $("note").value = s.note || ""; $("status").textContent = "";
+  $("req").innerHTML = "<b>Request " + (i + 1) + " of " + tasks.length + ": " + esc(t.title) + "</b><br><span style='color:var(--muted)'>" + esc(t.prompt) + "</span>";
+  $("row").innerHTML = t.variants.map((v, k) => `<section class="v" id="v-${v.id}">
+      <h3>#${k + 1}</h3>
+      ${t.kind === "design" ? `<iframe sandbox="" srcdoc="${esc(v.text)}" title="Version ${k + 1}"></iframe>` : `<pre>${esc(v.text)}</pre>`}
+      <div class="picks"><button class="b" data-id="${v.id}" aria-pressed="false">Best</button><button class="w" data-id="${v.id}" aria-pressed="false">Worst</button></div></section>`).join("");
+  paint(); nav();
+}
+function paint() {
+  document.querySelectorAll(".v").forEach(el => {
+    const id = el.id.slice(2);
+    el.classList.toggle("best", id === best); el.classList.toggle("worst", id === worst);
+    el.querySelector(".b").setAttribute("aria-pressed", String(id === best)); el.querySelector(".w").setAttribute("aria-pressed", String(id === worst));
+  });
+}
+function nav() {
+  const done = tasks.filter(t => saved[t.task]).length;
+  $("progress").textContent = done + " of " + tasks.length + " saved";
+  $("nav").innerHTML = tasks.map((t, k) => `<button data-k="${k}" class="${saved[t.task] ? "done" : ""}" ${k === i ? 'aria-current="true"' : ""}>${k + 1}. ${esc(t.title)}</button>`).join("");
+}
+$("row").addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  if (b.classList.contains("b")) { best = b.dataset.id; if (worst === best) worst = null; } else { worst = b.dataset.id; if (best === worst) best = null; }
+  paint();
+});
+$("nav").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) show(+b.dataset.k); });
+$("save").onclick = async () => {
+  if (!best || !worst) { $("status").textContent = "Pick one Best and one Worst first."; return; }
+  const t = tasks[i];
+  try {
+    const res = await fetch("/api/taste", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: t.task, best, worst, note: $("note").value }) });
+    const out = await res.json(); if (!res.ok) throw new Error(out.error || res.status);
+    saved[t.task] = { best, worst, note: $("note").value }; nav();
+    $("status").textContent = "Saved."; if (i < tasks.length - 1) setTimeout(() => show(i + 1), 500);
+  } catch (e) { $("status").textContent = "Not saved: " + e.message; }
+};
+(async () => {
+  try {
+    const out = await (await fetch("/api/taste/list")).json(); tasks = out.tasks; saved = out.saved;
+    const first = tasks.findIndex(t => !saved[t.task]); show(first < 0 ? 0 : first);
+  } catch (e) { $("req").textContent = "Could not load: " + e.message; }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Saved Library — Dashboard</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #fdf6e3;
+    --white: #fffdf7;
+    --ink: #111111;
+    --ink-2: #33312b;
+    --muted: #6b6455;
+    --yellow: #ffd93d;
+    --pink: #ff8fb1;
+    --blue: #7cb8ff;
+    --green: #8ee6a1;
+    --purple: #c9a7ff;
+    --orange: #ffb26b;
+    --red: #ff5c5c;
+    --border: 3px solid var(--ink);
+    --shadow: 6px 6px 0 var(--ink);
+    --shadow-sm: 4px 4px 0 var(--ink);
+    --radius: 8px;
+    --font-display: "Archivo Black", "Arial Black", Impact, "Segoe UI Black", sans-serif;
+    --font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--paper); }
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    background-image: radial-gradient(rgba(17, 17, 17, .14) 1.2px, transparent 1.2px);
+    background-size: 18px 18px;
+    color: var(--ink);
+    font: 14px/1.45 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  body.modal-open { overflow: hidden; }
+  main { max-width: 1240px; margin: 0 auto; padding: 26px 18px 40px; }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 18px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 16px;
+    border-bottom: var(--border);
+  }
+  .brand { display: flex; flex-direction: column; gap: 8px; }
+  .eyebrow {
+    font: 700 11px/1 var(--font-mono); letter-spacing: .22em;
+    text-transform: uppercase; color: var(--ink-2);
+  }
+  h1 {
+    margin: 0; font-family: var(--font-display); font-weight: 900;
+    font-size: clamp(30px, 5vw, 50px); line-height: .92; letter-spacing: -1.5px;
+    text-transform: uppercase;
+  }
+  h1 .hl {
+    display: inline-block; background: var(--yellow);
+    border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+    padding: 0 .12em .04em; transform: rotate(-1.4deg);
+  }
+  .headright { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .live {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--white); border: var(--border); box-shadow: var(--shadow-sm);
+    border-radius: 999px; padding: 9px 15px;
+    font: 700 11px/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase;
+  }
+  .dot {
+    width: 13px; height: 13px; border: 2px solid var(--ink); border-radius: 50%;
+    background: var(--muted); flex: none;
+  }
+  .dot.on { background: var(--green); animation: pulse 1.2s steps(2, end) infinite; }
+  .dot.err { background: var(--red); }
+  @keyframes pulse { 50% { background: var(--yellow); } }
+
+  /* ---------- ticker ---------- */
+  .ticker {
+    overflow: hidden; background: var(--ink); color: var(--yellow);
+    border: var(--border); box-shadow: var(--shadow-sm); margin-bottom: 20px;
+    border-radius: 4px;
+  }
+  .ticker-track { display: flex; width: max-content; animation: slide 30s linear infinite; }
+  .ticker-group {
+    display: flex; flex: none; gap: 30px; padding: 9px 30px 9px 0;
+    font: 700 11px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .ticker-group span { display: flex; align-items: center; gap: 30px; }
+  .ticker-group b { color: var(--pink); font-weight: 700; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+
+  /* ---------- tiles ---------- */
+  .fold { margin-bottom: 16px; }
+  .fold > summary { cursor: pointer; font: 800 14px/1.2 var(--font-display); padding: 10px 14px; border: var(--border); background: var(--white); box-shadow: var(--shadow-sm); }
+  .fold[open] > summary { margin-bottom: 12px; }
+  .tiles { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
+  .panel {
+    background: var(--white); border: var(--border); box-shadow: var(--shadow);
+    border-radius: var(--radius); padding: 16px 18px;
+  }
+  .tile { position: relative; overflow: hidden; }
+  .tile .label {
+    display: inline-block; background: var(--ink); color: var(--paper);
+    font: 700 10px/1 var(--font-mono); letter-spacing: .13em; text-transform: uppercase;
+    padding: 4px 7px; margin-bottom: 12px;
+  }
+  .tile .label .idx { color: var(--yellow); margin-right: 6px; }
+  .tile .value { font: 900 30px/1 var(--font-display); letter-spacing: -.8px; }
+  .tile .value .of { font: 700 15px/1 var(--font-body); letter-spacing: 0; color: rgba(17, 17, 17, .7); }
+  .tile .sub { font: 600 12px/1.35 var(--font-body); color: rgba(17, 17, 17, .66); margin-top: 7px; }
+  .tile.hero .value { font-size: 46px; }
+  .tile.speed { background: var(--yellow); }
+  .tile.eta { background: var(--blue); }
+  .tile.bundles { background: var(--pink); }
+  .tile.uncat { background: var(--green); }
+  .meter {
+    height: 20px; margin-top: 15px; background: var(--white);
+    border: 2px solid var(--ink); border-radius: 999px; overflow: hidden;
+    box-shadow: inset 2px 2px 0 rgba(17, 17, 17, .14);
+  }
+  .meter > div {
+    height: 100%; width: 0;
+    background: repeating-linear-gradient(45deg, var(--yellow) 0 10px, var(--orange) 10px 20px);
+    border-right: 2px solid var(--ink);
+    transition: width .6s cubic-bezier(.2, .8, .2, 1);
+  }
+
+  /* ---------- phase 2 re-watch ---------- */
+  .p2 { margin-bottom: 16px; }
+  .p2-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 18px; margin-bottom: 12px; }
+  .p2-head h2 { margin: 0; font: 900 22px/1.1 var(--font-display); }
+  .p2-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 600 12.5px/1.3 var(--font-body); color: var(--muted); }
+  .p2-stats b { color: var(--ink); }
+  .p2 .meter { margin: 0 0 14px; }
+  .p2-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; }
+  .p2-top { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; align-content: start; }
+  .p2-top h3, .p2-latest h3 { margin: 0 0 7px; font: 700 10.5px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .tag-block { min-width: 0; padding: 8px 9px 9px; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; }
+  .tag-block h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+  .tag-block h3 .tag-count { color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+  .p2-latest { display: flex; flex-direction: column; gap: 8px; min-width: 0; align-content: start; }
+  .p2-latest-list { display: grid; gap: 10px; align-content: start; }
+  .p2-item { border: 2px solid var(--ink); border-radius: 6px; padding: 9px 11px; background: var(--paper); }
+  .p2-item .meta { font: 600 11.5px/1.3 var(--font-mono); color: var(--muted); margin-bottom: 4px; }
+  .p2-item .meta a { color: var(--ink); font-weight: 700; }
+  .p2-item p { margin: 0 0 6px; font-size: 13px; line-height: 1.4; }
+  .rw-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 0; overflow: hidden; align-items: stretch; }
+  .rw-card:hover { background: var(--white); }
+  .rw-thumb { position: relative; display: block; width: 100%; height: 100%; min-height: 96px; padding: 0; border: 0; border-right: 2px solid var(--ink); background: linear-gradient(150deg, var(--purple), var(--pink) 60%, var(--yellow)); cursor: pointer; overflow: hidden; }
+  .rw-thumb img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .rw-thumb:hover img { filter: brightness(.86); }
+  .rw-thumb:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+  .rw-thumb-fallback { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; padding: 7px 6px; text-align: center; }
+  .rw-thumb-fallback .rw-glyph { font-size: 22px; line-height: 1; }
+  .rw-thumb-fallback .rw-user { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 8px/1.2 var(--font-mono); text-align: left; }
+  .rw-play { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 28px; height: 28px; padding-left: 2px; border: 2px solid var(--ink); border-radius: 50%; background: rgba(255, 217, 61, .94); box-shadow: 2px 2px 0 var(--ink); font-size: 11px; }
+  .rw-main { min-width: 0; padding: 9px 10px 9px 0; }
+  .rw-main .meta { margin-top: 0; padding-top: 0; border-top: 0; }
+  .rw-main p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .rw-main .tagrow { margin-bottom: 0; }
+  .rw-open { border: 1.5px solid var(--ink); background: var(--yellow); color: var(--ink); padding: 2px 6px; font: 700 9.5px/1.4 var(--font-mono); cursor: pointer; text-transform: uppercase; letter-spacing: .04em; }
+  .rw-open:hover { background: var(--pink); }
+  .rw-open:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .tagrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; font: 600 11px/1 var(--font-mono); padding: 3px 6px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--white); white-space: nowrap; }
+  button.tag { cursor: pointer; font-family: var(--font-mono); }
+  button.tag:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--ink); background: var(--yellow); }
+  button.tag:active { transform: none; box-shadow: none; }
+  button.tag:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  button.tag[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); font-weight: 900; }
+  .tag .n { color: var(--muted); margin-left: 1px; font-weight: 600; }
+  .tag.t-subject { background: #fff3c4; } .tag.t-technique { background: #ffe0ea; } .tag.t-tool { background: #dcecff; }
+  .tag.t-format { background: #e2f8e7; } .tag.t-editing { background: #efe4ff; } .tag.t-audio { background: #ffe8d2; }
+  .tag.t-tone { background: #ffe4cc; } .tag.t-intent { background: #e6f7d9; } .tag.t-meta { background: #e8e8e8; }
+  .tag.t-use { background: var(--yellow); } .tag.t-kind { background: var(--pink); }
+  .tag.t-type { background: var(--blue); } .tag.t-collection { background: var(--green); }
+  .rw-main .tag { padding: 2px 5px; font-size: 9.5px; }
+  .rw-hint { margin: 0 0 8px; color: var(--muted); font: 600 11px/1.4 var(--font-mono); }
+  .p2-cov { margin: 0 0 10px; padding: 7px 10px; border: 2px solid var(--ink); border-left-width: 8px; border-radius: 6px; background: var(--white); font: 600 12px/1.4 var(--font-body); }
+  .p2-cov[hidden] { display: none; }
+  .p2-cov.found { border-left-color: var(--green); } .p2-cov.related_only { border-left-color: var(--yellow); } .p2-cov.probably_not_saved { border-left-color: var(--red); }
+  .p2-cov small { display: block; margin-top: 2px; color: var(--muted); font: 600 11px/1.4 var(--font-mono); }
+  @media (max-width: 860px) { .p2-grid { grid-template-columns: 1fr; } }
+  .p2-search { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 12px; }
+  .p2-search input { flex: 1 1 260px; min-width: 0; padding: 8px 10px; font: 600 14px/1.2 var(--font-body); border: 2px solid var(--ink); border-radius: 6px; background: var(--white); color: var(--ink); }
+  .p2-search span { font: 600 12px/1.2 var(--font-mono); color: var(--muted); }
+  .p2-work { display: inline-flex; align-items: center; gap: 6px; font: 700 12.5px/1 var(--font-body); white-space: nowrap; cursor: pointer; }
+  .p2-work input { width: 16px; height: 16px; accent-color: var(--ink); }
+  .p2-similar { display: inline-block; margin-left: 6px; padding: 2px 5px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--yellow); color: var(--ink); font: 700 10.5px/1 var(--font-mono); }
+  .p2-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .p2-results:empty { display: none; }
+  .p2-item.clickable { cursor: pointer; }
+  .p2-item.clickable:hover { background: var(--white); }
+  .p2-item.clickable:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .rw-panel { width: min(940px, 96vw); }
+  .rw-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 14px 16px 18px; font-size: 14px; line-height: 1.5; }
+  .rw-body p { margin: 0 0 8px; }
+  .rw-body h4 { margin: 16px 0 6px; font: 700 10.5px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .rw-body ol, .rw-body ul { margin: 0; padding-left: 22px; }
+  .rw-body li { margin-bottom: 3px; }
+  .rw-tablewrap { overflow-x: auto; }
+  .rw-tl { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.4; }
+  .rw-tl th, .rw-tl td { border: 1px solid var(--ink); padding: 5px 7px; text-align: left; vertical-align: top; }
+  .rw-tl th { background: var(--yellow); font: 700 10.5px/1.2 var(--font-mono); text-transform: uppercase; }
+  .rw-tl td:first-child { white-space: nowrap; font-family: var(--font-mono); }
+  .rw-body details { margin-top: 14px; }
+  .rw-body summary { cursor: pointer; font: 700 10.5px/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .rw-body pre { margin: 6px 0 0; white-space: pre-wrap; font: 13px/1.5 var(--font-body); }
+  .rw-body .tagrow { margin-bottom: 6px; }
+
+  /* ---------- charts ---------- */
+  .charts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+  .chart { --accent: var(--yellow); }
+  .chart.kind { --accent: var(--pink); }
+  .chart.coll { --accent: var(--blue); }
+  .chart h2 {
+    display: inline-block; margin: 0 0 14px; padding: 5px 9px;
+    background: var(--accent); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+    font: 700 11px/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+    transform: rotate(-.7deg);
+  }
+  .bars { display: grid; gap: 5px; }
+  .bar-row {
+    display: grid; grid-template-columns: minmax(90px, 42%) 1fr 44px;
+    align-items: center; gap: 9px; padding: 4px 6px; width: 100%;
+    border: 2px solid transparent; border-radius: 6px; background: none;
+    color: inherit; font: inherit; text-align: left; cursor: pointer;
+  }
+  .bar-row:not(.static):hover, .bar-row:not(.static):focus-visible {
+    background: var(--paper); border-color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink); outline: none;
+  }
+  .bar-row[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .bar-row.static { cursor: default; }
+  .bar-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 12.5px; }
+  .bar-row .track { height: 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 3px; overflow: hidden; }
+  .bar-row .fill { height: 100%; width: 0; background: var(--accent); min-width: 2px; transition: width .6s ease; }
+  .bar-row[aria-pressed="true"] .track { background: #3a372e; border-color: var(--paper); }
+  .bar-row[aria-pressed="true"] .fill { background: var(--yellow); }
+  .bar-row .num { text-align: right; font: 700 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+  .empty {
+    color: var(--muted); font: 600 12px/1.4 var(--font-mono);
+    padding: 14px; border: 2px dashed rgba(17, 17, 17, .35); border-radius: 6px;
+  }
+
+  /* ---------- feed ---------- */
+  #library { scroll-margin-top: 14px; }
+  .feedpanel { padding: 18px; }
+  .feed-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .feed-title {
+    margin: 0; padding: 5px 9px; background: var(--pink); border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink); transform: rotate(-.6deg);
+    font: 900 16px/1 var(--font-display); text-transform: uppercase; letter-spacing: -.2px;
+  }
+  .feed-title:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .count { margin-left: auto; color: var(--muted); font: 700 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  input[type=search] {
+    flex: 1 1 280px; padding: 12px 14px; background: var(--white); color: var(--ink);
+    border: var(--border); border-radius: 7px; box-shadow: var(--shadow-sm);
+    font: 600 14px/1.2 var(--font-body);
+  }
+  input[type=search]::placeholder { color: var(--muted); }
+  input[type=search]:focus { outline: none; background: #fff9db; box-shadow: 6px 6px 0 var(--blue); }
+  #chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    border: 2px solid var(--ink); background: var(--yellow); color: var(--ink);
+    border-radius: 999px; padding: 7px 12px; box-shadow: 3px 3px 0 var(--ink);
+    font: 700 11px/1 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; cursor: pointer;
+  }
+  .chip:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .chip.clear { background: var(--red); }
+  .filters { display: grid; grid-template-columns: repeat(6, minmax(112px, 1fr)); gap: 9px; margin-bottom: 12px; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; font: 700 9.5px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .field select, .field input {
+    width: 100%; min-width: 0; padding: 8px 9px; background: var(--white); color: var(--ink);
+    border: 2px solid var(--ink); border-radius: 6px; box-shadow: 2px 2px 0 var(--ink);
+    font: 600 12px/1.2 var(--font-body);
+  }
+  .field select:focus, .field input:focus { outline: none; background: #fff9db; box-shadow: 3px 3px 0 var(--blue); }
+  .field select:disabled, .field input:disabled { opacity: .5; box-shadow: none; background: var(--paper); cursor: not-allowed; }
+  .saved-help {
+    margin: 0 0 14px; padding: 8px 11px; background: var(--white); color: var(--muted);
+    border: 2px dashed rgba(17, 17, 17, .4); border-radius: 6px;
+    font: 600 11.5px/1.45 var(--font-mono);
+  }
+  .saved-help summary { cursor: pointer; color: var(--ink); }
+  .saved-help summary::marker { color: var(--pink); }
+  .saved-help-body { margin-top: 8px; padding-top: 8px; border-top: 2px dashed rgba(17, 17, 17, .2); }
+  .saved-help-body p { margin: 0 0 8px; color: var(--ink-2); font: 500 12px/1.5 var(--font-body); }
+  .saved-help-body code {
+    display: block; padding: 8px 10px; overflow-x: auto; white-space: nowrap;
+    background: var(--ink); color: var(--yellow); border-radius: 4px;
+    font: 600 11.5px/1.4 var(--font-mono);
+  }
+  /* ---------- tag browser ---------- */
+  .tagbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tagbar-toggle {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px;
+    background: var(--blue); color: var(--ink); border: 2px solid var(--ink); border-radius: 6px;
+    box-shadow: 3px 3px 0 var(--ink);
+    font: 700 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
+  }
+  .tagbar-toggle:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .tagbar-toggle[aria-expanded="true"] { background: var(--yellow); }
+  .tagbar-toggle:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+  .tagbar-glyph { font-size: 13px; line-height: 1; }
+  .tagbar-count { padding: 2px 7px; background: var(--ink); color: var(--paper); border-radius: 999px; font-size: 10px; letter-spacing: .02em; }
+  .craft-toggle {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px;
+    background: var(--white); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 2px 2px 0 var(--ink);
+    font: 700 11px/1 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; cursor: pointer;
+  }
+  .craft-toggle:has(input:checked) { background: var(--green); }
+  .craft-toggle input { width: 15px; height: 15px; margin: 0; accent-color: var(--ink); }
+  .tagbar-hint { font: 600 11px/1.3 var(--font-mono); color: var(--muted); }
+  .tagpanel {
+    margin-bottom: 14px; padding: 12px; background: var(--paper);
+    border: 2px solid var(--ink); border-radius: 8px; box-shadow: var(--shadow-sm);
+  }
+  .tagpanel-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .tagtabs { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tagtab {
+    padding: 6px 9px; background: var(--white); color: var(--ink);
+    border: 2px solid var(--ink); border-radius: 5px;
+    font: 700 10px/1 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; cursor: pointer;
+  }
+  .tagtab:hover { background: var(--yellow); }
+  .tagtab[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+  .tagtab .n { margin-left: 5px; font-size: 9.5px; opacity: .7; }
+  .tagpanel-head input[type=search] { flex: 1 1 180px; min-width: 0; padding: 8px 10px; border-width: 2px; box-shadow: 2px 2px 0 var(--ink); font-size: 13px; }
+  .taglist { display: flex; flex-wrap: wrap; gap: 6px; max-height: 232px; overflow-y: auto; padding: 2px; }
+  .taglist::-webkit-scrollbar { width: 10px; }
+  .taglist::-webkit-scrollbar-thumb { background: var(--ink); border-radius: 999px; }
+  .taglist .tag { padding: 4px 7px; font-size: 11px; }
+  .taglist .tag .sign { font-weight: 900; }
+  .taglist .tag[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); }
+  .taglist .tag[aria-pressed="true"] .n { color: rgba(253, 246, 227, .75); }
+  .taglist .tag[data-excluded="true"] { background: var(--red); color: var(--white); }
+  .taglist .tag[data-excluded="true"] .n { color: rgba(255, 253, 247, .85); }
+  .tagpanel-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .tagpanel-status { font: 600 11px/1.3 var(--font-mono); color: var(--muted); }
+  .loadmore.small { padding: 6px 10px; font-size: 11px; }
+
+  .feed { display: grid; gap: 12px; }
+  .card {
+    display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 14px; align-items: start;
+    background: var(--white); border: var(--border); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: var(--shadow-sm);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .card:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
+  .card.fresh { animation: flash 2.2s ease-out; }
+  @keyframes flash { 0% { background: var(--yellow); } 100% { background: var(--white); } }
+  .card .body { min-width: 0; display: flex; flex-direction: column; }
+  .card .top {
+    display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+    font: 700 10.5px/1.2 var(--font-mono); letter-spacing: .04em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .card a {
+    color: var(--ink); background: var(--yellow); border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink); padding: 2px 5px;
+    font: 900 14px/1.2 var(--font-display); letter-spacing: -.2px; text-decoration: none;
+  }
+  .card a:hover { background: var(--pink); }
+  .card .tag {
+    border: 2px solid var(--ink); border-radius: 999px; padding: 2px 8px;
+    background: var(--paper); color: var(--ink); font-size: 10px; line-height: 1.3; letter-spacing: .03em;
+  }
+  button.card-tag { font-size: 10px; }
+  .card p { margin: 10px 0 0; font-size: 14px; line-height: 1.5; }
+  .card-tags { margin-top: 10px; }
+  .card-tags .tag-label { color: var(--muted); font: 700 9px/1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .card-tags .tag-more { border-style: dashed; background: transparent; color: var(--muted); }
+  .card-tags .tag-more:hover { color: var(--ink); }
+  .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+  .breakdown-link {
+    border: 2px solid var(--ink); background: var(--pink); color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink); padding: 5px 9px; cursor: pointer;
+    font: 900 9.5px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+  }
+  .breakdown-link:hover { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+  .breakdown-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .meta-tags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .meta-tags .tag { border-width: 1.5px; border-radius: 4px; padding: 1px 5px; font-size: 9px; text-transform: none; letter-spacing: 0; }
+  .card details { margin-top: 12px; border-top: 2px dashed var(--ink); padding-top: 9px; }
+  .card summary { cursor: pointer; font: 700 10.5px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+  .card details div {
+    margin-top: 8px; padding: 10px 12px; background: var(--paper); border: 2px solid var(--ink);
+    border-radius: 6px; white-space: pre-wrap; font-size: 13px; line-height: 1.5;
+  }
+  .thumb {
+    position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0;
+    border: 2px solid var(--ink); border-radius: 6px; box-shadow: 3px 3px 0 var(--ink);
+    overflow: hidden; background: var(--purple); cursor: pointer; align-self: start;
+  }
+  .thumb img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb:hover img { filter: brightness(.88); }
+  .thumb:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .thumb-fallback {
+    position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column;
+    justify-content: space-between; gap: 6px; padding: 8px;
+    background: linear-gradient(140deg, var(--purple) 0%, var(--pink) 58%, var(--yellow) 100%);
+  }
+  .thumb[data-type="photo"] .thumb-fallback { background: linear-gradient(140deg, var(--blue), var(--green)); }
+  .thumb[data-type="carousel"] .thumb-fallback { background: linear-gradient(140deg, var(--orange), var(--yellow)); }
+  .thumb[data-type="video"] .thumb-fallback { background: linear-gradient(140deg, var(--blue), var(--purple)); }
+  .thumb-fallback .thumb-type { align-self: flex-start; padding: 3px 6px; background: var(--ink); color: var(--paper); font: 900 9px/1 var(--font-mono); letter-spacing: .1em; }
+  .thumb-fallback .thumb-user { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 9px/1.2 var(--font-mono); }
+  .thumb-fallback .thumb-glyph { text-align: center; font-size: 34px; line-height: 1; color: var(--ink); }
+  .thumb .thumb-badge { position: absolute; z-index: 3; top: 6px; left: 6px; padding: 3px 6px; background: var(--ink); color: var(--yellow); font: 700 9px/1 var(--font-mono); letter-spacing: .08em; }
+  .thumb .thumb-play { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 42px; height: 42px; padding-left: 3px; border: 3px solid var(--ink); border-radius: 50%; background: rgba(255, 217, 61, .94); box-shadow: 3px 3px 0 var(--ink); font-size: 15px; }
+  .thumb .thumb-open { position: absolute; z-index: 3; right: 6px; bottom: 6px; display: grid; place-items: center; width: 24px; height: 24px; background: var(--white); border: 2px solid var(--ink); font-size: 12px; }
+  .thumb .thumb-dur { position: absolute; z-index: 3; left: 6px; bottom: 6px; padding: 2px 5px; background: rgba(17, 17, 17, .88); color: var(--paper); font: 700 9px/1.3 var(--font-mono); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 12px; padding-top: 9px; border-top: 2px dashed var(--ink); color: var(--muted); font: 700 10px/1.3 var(--font-mono); letter-spacing: .03em; text-transform: uppercase; }
+  .meta .saved { color: var(--ink); background: var(--yellow); border: 2px solid var(--ink); padding: 3px 6px; box-shadow: 2px 2px 0 var(--ink); }
+  .meta .saved.approx { background: var(--paper); border-style: dashed; box-shadow: none; }
+  .meta .posted, .meta .collections { color: var(--ink-2); }
+  .feed-foot { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px 0 4px; }
+  .loadmore {
+    padding: 11px 22px; background: var(--yellow); color: var(--ink); border: var(--border);
+    border-radius: 7px; box-shadow: var(--shadow-sm); cursor: pointer;
+    font: 900 12px/1 var(--font-display); text-transform: uppercase; letter-spacing: .04em;
+  }
+  .loadmore:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .loadmore:disabled { opacity: .6; cursor: wait; }
+  .feed-end { color: var(--muted); font: 700 10px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+  #sentinel { height: 1px; }
+
+  /* ---------- embed modal ---------- */
+  .modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(17, 17, 17, .74); }
+  .modal[hidden] { display: none; }
+  .modal-panel {
+    display: flex; flex-direction: column; width: min(620px, 96vw);
+    height: min(840px, calc(100vh - 32px));
+    height: min(840px, calc(100dvh - 32px));
+    max-height: calc(100dvh - 24px); min-height: 0;
+    overflow: hidden; background: var(--white); border: var(--border); border-radius: 10px;
+    box-shadow: 12px 12px 0 var(--ink);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--yellow); border-bottom: var(--border); flex: none; }
+  .modal-head h3 { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 15px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: -.2px; }
+  .modal-close { width: 34px; height: 34px; flex: none; background: var(--white); color: var(--ink); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); cursor: pointer; font: 900 15px/1 var(--font-body); }
+  .modal-close:hover { background: var(--pink); }
+  .modal-frame { position: relative; flex: 1 1 auto; min-height: 0; display: flex; background: var(--ink); }
+  .modal-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .modal-frame video { display: block; width: 100%; height: 100%; background: #000; object-fit: contain; }
+
+  /* ---------- custom video player ---------- */
+  .player { position: absolute; inset: 0; display: flex; flex-direction: column; background: #000; }
+  .player-stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; }
+  .player-stage video { width: 100%; height: 100%; max-height: 100%; object-fit: contain; cursor: pointer; }
+  .player-buffer { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
+  .player-buffer.on { opacity: 1; }
+  .player-buffer::after { content: ""; width: 34px; height: 34px; border: 4px solid rgba(253, 246, 227, .22); border-top-color: var(--yellow); border-radius: 50%; animation: player-spin .8s linear infinite; }
+  @keyframes player-spin { to { transform: rotate(360deg); } }
+  .player-bar { flex: none; display: flex; flex-direction: column; gap: 7px; padding: 8px 10px 10px; background: var(--ink); border-top: 2px solid rgba(253, 246, 227, .28); }
+  .player-seek { display: flex; align-items: center; gap: 8px; }
+  .player-time { flex: none; min-width: 86px; color: var(--paper); font: 700 10px/1 var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+  .player-range { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 20px; margin: 0; background: transparent; cursor: pointer; }
+  .player-range:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+  .player-range::-webkit-slider-runnable-track { height: 8px; border: 2px solid var(--paper); background: linear-gradient(to right, var(--yellow) 0 var(--p, 0%), #3b3b3b var(--p, 0%) 100%); }
+  .player-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 18px; margin-top: -7px; background: var(--yellow); border: 2px solid var(--ink); box-shadow: 1px 1px 0 var(--paper); }
+  .player-range::-moz-range-track { height: 8px; border: 2px solid var(--paper); background: #3b3b3b; }
+  .player-range::-moz-range-progress { height: 8px; background: var(--yellow); border: 2px solid var(--paper); }
+  .player-range::-moz-range-thumb { width: 12px; height: 16px; border-radius: 0; background: var(--yellow); border: 2px solid var(--ink); }
+  .player-buttons { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .player-btn { min-width: 36px; height: 32px; padding: 0 8px; flex: none; background: var(--paper); color: var(--ink); border: 2px solid var(--paper); box-shadow: 2px 2px 0 rgba(0, 0, 0, .55); font: 900 12px/1 var(--font-mono); cursor: pointer; }
+  .player-btn:hover { background: var(--yellow); border-color: var(--yellow); }
+  .player-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(0, 0, 0, .55); }
+  .player-btn:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .player-btn.primary { min-width: 42px; background: var(--yellow); border-color: var(--yellow); }
+  .player-speed { min-width: 48px; }
+  .player-spacer { flex: 1; }
+  .player:fullscreen { width: 100vw; height: 100vh; height: 100dvh; }
+  .player:fullscreen .player-stage video { object-fit: contain; }
+
+  .modal-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; height: 100%; padding: 20px; background: var(--ink); color: var(--paper); text-align: center; }
+  .modal-fallback img { max-width: 100%; max-height: 70%; object-fit: contain; border: 2px solid var(--paper); }
+  .modal-fallback p { margin: 0; max-width: 46ch; color: rgba(253, 246, 227, .82); font: 600 12px/1.55 var(--font-mono); }
+  .modal-fallback a { color: var(--yellow); }
+  .modal-loading { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 20px; color: var(--paper); text-align: center; font: 700 11px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
+  .modal-loading small { color: rgba(253, 246, 227, .7); font: 600 11px/1.4 var(--font-body); letter-spacing: 0; text-transform: none; }
+  .modal-loading.hide { display: none; }
+  .modal-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-top: var(--border); color: var(--muted); font: 700 10px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: .04em; }
+  .modal-foot span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .modal-foot a { flex: none; white-space: nowrap; color: var(--ink); }
+
+  /* ---------- footer ---------- */
+  .foot {
+    display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 26px; padding-top: 14px; border-top: var(--border);
+    font: 700 10px/1.4 var(--font-mono); letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot.on, .ticker-track, .card.fresh { animation: none; }
+    .meter > div, .bar-row .fill, .card { transition: none; }
+  }
+  @media (max-width: 980px) {
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .tile.hero { grid-column: 1 / -1; }
+    .charts { grid-template-columns: 1fr; }
+    .filters { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .card { grid-template-columns: 108px minmax(0, 1fr); gap: 11px; padding: 12px; }
+    .filters { grid-template-columns: repeat(2, 1fr); }
+    .modal-panel { height: calc(100vh - 24px); height: calc(100dvh - 24px); max-height: calc(100dvh - 24px); box-shadow: 6px 6px 0 var(--ink); }
+  }
+  @media (max-width: 560px) {
+    main { padding: 18px 12px 32px; }
+    .tiles { grid-template-columns: 1fr; }
+    .toolbar { align-items: stretch; }
+    .count { margin-left: 0; width: 100%; }
+    .tile.hero .value { font-size: 38px; }
+    .card .top { font-size: 10px; }
+    .filters { grid-template-columns: 1fr 1fr; }
+    .saved-help { font-size: 10.5px; }
+    .modal { padding: 8px; }
+    .modal-panel { width: 100%; height: calc(100vh - 16px); height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); box-shadow: 4px 4px 0 var(--ink); }
+    .modal-head { padding: 8px 10px; }
+    .modal-foot { padding: 7px 10px; letter-spacing: .02em; }
+  }
+  @media (max-width: 440px) {
+    .card { grid-template-columns: 1fr; }
+    .thumb { aspect-ratio: 16 / 9; }
+    .thumb-fallback .thumb-glyph { font-size: 28px; }
+    .filters { grid-template-columns: 1fr; }
+    .rw-card { grid-template-columns: 78px minmax(0, 1fr); }
+    .rw-thumb { min-height: 86px; }
+    .rw-main { padding: 8px 8px 8px 0; }
+    .player-bar { gap: 6px; padding: 7px 8px 9px; }
+    .player-buttons { gap: 5px; }
+    .player-btn { min-width: 32px; height: 30px; padding: 0 6px; font-size: 11px; }
+    .player-btn.primary { min-width: 38px; }
+    .player-time { min-width: 76px; font-size: 9.5px; }
+  }
+  @media (max-height: 560px) {
+    .modal { padding: 8px; }
+    .modal-panel { height: calc(100vh - 16px); height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); }
+    .modal-head { padding: 6px 10px; }
+    .modal-head h3 { font-size: 13px; }
+    .modal-close { width: 30px; height: 30px; }
+    .player-bar { gap: 4px; padding: 5px 8px 7px; }
+    .player-btn { height: 28px; }
+    .player-time { font-size: 9.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .player-buffer::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <span class="eyebrow">Personal Instagram archive · analysis desk</span>
+      <h1><span class="hl">Saved</span> Library</h1>
+    </div>
+    <div class="headright">
+      <div class="live"><span class="dot" id="dot"></span><span id="liveText">Connecting…</span></div>
+    </div>
+  </header>
+
+  <section class="panel p2" id="p2" hidden>
+    <div class="p2-head">
+      <h2>Search your saved posts</h2>
+    </div>
+    <div class="p2-search">
+      <input id="p2Q" type="search" placeholder="What are you looking for? (blender shader, +game_feel -meme)" aria-label="Search re-watched posts" autocomplete="off">
+      <span id="p2Count" aria-live="polite">Click any tag to filter the library · click any post for its full breakdown.</span>
+    </div>
+    <div class="p2-cov" id="p2Cov" hidden role="status"></div>
+    <div class="p2-results" id="p2Results"></div>
+    <details class="fold"><summary>Popular tags and recently finished</summary>
+    <div class="p2-grid">
+      <div class="p2-top" id="p2Top" aria-label="Most used tags"></div>
+      <div class="p2-latest">
+        <h3>Just finished · click a tag to filter the library</h3>
+        <div class="p2-latest-list" id="p2Latest"></div>
+      </div>
+    </div>
+    </details>
+  </section>
+
+  <details class="fold status" id="statusFold">
+    <summary id="statusLine">Harvest status</summary>
+    <div class="p2-stats" id="p2Stats" aria-live="polite"></div>
+    <div class="meter" role="progressbar" aria-label="Posts re-watched" aria-valuemin="0"><div id="p2Fill"></div></div>
+  <section class="tiles">
+    <div class="panel tile hero">
+      <div class="label"><span class="idx">01</span>Posts analysed</div>
+      <div class="value"><span id="done">–</span> <span class="of">of <span id="target">–</span></span></div>
+      <div class="meter" role="progressbar" aria-label="Posts analysed" aria-valuemin="0" id="meter"><div id="meterFill"></div></div>
+      <div class="sub" id="heroSub"></div>
+    </div>
+    <div class="panel tile speed">
+      <div class="label"><span class="idx">02</span>Speed</div>
+      <div class="value" id="rate">–</div>
+      <div class="sub">posts per minute, last 5 min</div>
+    </div>
+    <div class="panel tile eta">
+      <div class="label"><span class="idx">03</span>Time left</div>
+      <div class="value" id="eta">–</div>
+      <div class="sub" id="etaSub">at the current speed</div>
+    </div>
+    <div class="panel tile bundles">
+      <div class="label"><span class="idx">04</span>Waiting on disk</div>
+      <div class="value" id="bundles">–</div>
+      <div class="sub" id="bundlesSub">bundles to analyse</div>
+    </div>
+    <div class="panel tile uncat">
+      <div class="label"><span class="idx">05</span>Not sorted yet</div>
+      <div class="value" id="uncat">–</div>
+      <div class="sub" id="uncatSub">in no collection</div>
+    </div>
+  </section>
+
+  </details>
+
+  <details class="fold"><summary>Charts: usefulness, kind, collections</summary>
+  <section class="charts">
+    <div class="panel chart use"><h2>What each post is useful for</h2><div class="bars" id="byUse"></div></div>
+    <div class="panel chart kind"><h2>Kind of post</h2><div class="bars" id="byKind"></div></div>
+    <div class="panel chart coll"><h2>Already in your collections</h2><div class="bars" id="byColl"></div></div>
+  </section>
+  </details>
+
+  <section class="panel feedpanel" id="library">
+    <div class="feed-head">
+      <h2 class="feed-title" id="libraryTitle" tabindex="-1">All posts: browse and filter</h2>
+      <span class="count" id="feedCount" aria-live="polite"></span>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Narrow the list below by words or tags" aria-label="Search the library. Prefix a word with + to require that tag, or - to exclude it.">
+      <button class="chip" id="newPosts" type="button" hidden>0 new · Refresh</button>
+      <span id="chips"></span>
+    </div>
+
+    <div class="tagbar">
+      <button class="tagbar-toggle" id="tagToggle" type="button" aria-expanded="false" aria-controls="tagPanel">
+        <span class="tagbar-glyph" aria-hidden="true">☷</span> Tag browser
+        <span class="tagbar-count" id="tagTotal" hidden></span>
+      </button>
+      <label class="craft-toggle" title="Keep posts that teach steps or use a craft format — drops memes and life advice">
+        <input type="checkbox" id="craftOnly"> Craft only
+      </label>
+      <span class="tagbar-hint" id="tagHint">Click a tag to require it · Shift-click to exclude</span>
+    </div>
+
+    <div class="tagpanel" id="tagPanel" hidden>
+      <div class="tagpanel-head">
+        <div class="tagtabs" id="tagTabs" role="tablist" aria-label="Tag types"></div>
+        <input type="search" id="tagQ" placeholder="Find a tag…" aria-label="Find a tag by name" autocomplete="off">
+      </div>
+      <div class="taglist" id="tagList"></div>
+      <div class="tagpanel-foot">
+        <button class="loadmore small" id="tagMore" type="button" hidden>Show more tags</button>
+        <span class="tagpanel-status" id="tagStatus" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="filters" aria-label="Filters and sorting">
+      <label class="field"><span>Sort</span>
+        <select id="sort">
+          <option value="saved">Newest saved first</option>
+          <option value="saved_oldest">Oldest saved first</option>
+          <option value="saved_date">Exact save date (newest)</option>
+          <option value="relevance">Best match</option>
+          <option value="analyzed">Recently analysed</option>
+          <option value="posted">Newest post</option>
+          <option value="posted_oldest">Oldest post</option>
+          <option value="duration">Longest video</option>
+          <option value="likes">Most liked</option>
+          <option value="user">Creator A–Z</option>
+        </select>
+      </label>
+      <label class="field"><span>Type</span>
+        <select id="typeFilter">
+          <option value="">All types</option>
+          <option value="reel">Reels</option>
+          <option value="video">Videos</option>
+          <option value="carousel">Carousels</option>
+          <option value="photo">Photos</option>
+        </select>
+      </label>
+      <label class="field"><span>Speech</span>
+        <select id="speechFilter">
+          <option value="">Any speech</option>
+          <option value="1">Has speech</option>
+          <option value="0">Silent video</option>
+        </select>
+      </label>
+      <label class="field"><span>Collection</span>
+        <select id="collectionFilter"><option value="">All collections</option></select>
+      </label>
+      <label class="field"><span>Creator</span>
+        <input id="creatorFilter" list="creatorList" placeholder="@handle: type or pick" autocomplete="off" aria-label="Show only posts by one creator">
+        <datalist id="creatorList"></datalist>
+      </label>
+      <label class="field"><span>Saved from</span><input type="date" id="savedFrom"></label>
+      <label class="field"><span>to</span><input type="date" id="savedTo"></label>
+    </div>
+
+    <details class="saved-help" id="savedHelp">
+      <summary id="savedSummary">Save dates: not imported — cards show saved order. Click for the one-time import.</summary>
+      <div class="saved-help-body">
+        <p>Instagram's saved-feed API does not expose <em>when</em> you saved a post. The official JSON export does. Download “Saved” from Instagram (Accounts Center → Your information and permissions → Download your information, JSON format), then run:</p>
+        <code>py -3.13 lib.py import-saves "C:\path\to\saved_posts.json"</code>
+        <p>The command also accepts the export <b>.zip</b> or the extracted export folder. Cards show saved order (#1 = top of the saved feed) until then; importing a newer export fills in the rest.</p>
+      </div>
+    </details>
+
+    <div class="feed" id="feed"></div>
+    <div class="feed-foot">
+      <button class="loadmore" id="loadMore" type="button" hidden>Load more</button>
+      <span class="feed-end" id="feedEnd" hidden>End of results</span>
+    </div>
+    <div id="sentinel" aria-hidden="true"></div>
+  </section>
+
+  <footer class="foot">
+    <span>Saved Library · Neobrutalist Dashboard</span>
+    <span>Local only · 127.0.0.1 · paged &amp; cached</span>
+  </footer>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">Instagram</h3>
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close media player">✕</button>
+    </div>
+    <div class="modal-frame" id="modalFrame">
+      <div class="modal-loading" id="modalLoading" role="status" aria-live="polite">
+        <span id="modalLoadingTitle">Loading…</span>
+        <small id="modalLoadingNote">Instagram’s player loads here.</small>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span id="modalMeta"></span>
+      <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer">Open on Instagram ↗</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="rwModal" hidden>
+  <div class="modal-panel rw-panel" role="dialog" aria-modal="true" aria-labelledby="rwTitle">
+    <div class="modal-head">
+      <h3 id="rwTitle">Breakdown</h3>
+      <button class="modal-close" id="rwClose" type="button" aria-label="Close breakdown">✕</button>
+    </div>
+    <div class="rw-body" id="rwBody"></div>
+    <div class="modal-foot">
+      <span id="rwMeta"></span>
+      <a id="rwLink" href="#" target="_blank" rel="noopener noreferrer">Open on Instagram ↗</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n || 0).toLocaleString('en-US');
+const PAGE_SIZE = 24;
+const filters = { use: '', kind: '', type: '', speech: '', collection: '', creator: '', savedFrom: '', savedTo: '', craft: false };
+const pageCache = new Map();
+const seenPks = new Set();
+const feed = { items: [], total: 0, offset: 0, hasMore: true, loading: false, seq: 0, abort: null };
+let lastDone = -1, lastChange = 0, freshPending = 0, firstLoad = true;
+let sortTouched = false, autoSort = false;
+let typing, fillTimer, lastFocus;
+let modalToken = 0;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+const compact = n => n ? new Intl.NumberFormat('en', {notation: 'compact', maximumFractionDigits: 1}).format(n) : '';
+
+function fmtDur(seconds) {
+  const s = Math.round(Number(seconds) || 0);
+  if (!s) return '';
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`
+           : `${m}:${String(ss).padStart(2, '0')}`;
+}
+function clock(seconds) {
+  const s = Math.max(0, Math.floor(Number(seconds) || 0));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`
+           : `${m}:${String(ss).padStart(2, '0')}`;
+}
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleDateString(undefined, {day: '2-digit', month: 'short', year: 'numeric'});
+}
+function fmtDateTime(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleString(undefined, {day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+}
+function fmtDay(value) {
+  const d = new Date(value + 'T00:00:00');
+  return isNaN(d) ? value : d.toLocaleDateString(undefined, {day: '2-digit', month: 'short', year: 'numeric'});
+}
+const typeLabel = t => ({reel: 'Reel', video: 'Video', carousel: 'Carousel', photo: 'Photo'}[t] || t || 'Post');
+
+function canonicalUrl(x) {
+  const code = String(x.code || '').trim();
+  if (code) return 'https://www.instagram.com/' + (x.type === 'reel' ? 'reel' : 'p') + '/' + encodeURIComponent(code) + '/';
+  return x.url && /^https:\/\/www\.instagram\.com\//.test(x.url) ? x.url : 'https://www.instagram.com/';
+}
+function parseShown(raw) {
+  try {
+    const value = JSON.parse(raw || '[]');
+    return Array.isArray(value) ? value.map(String).filter(Boolean) : [];
+  } catch (e) { return []; }
+}
+const shortCaption = c => (c || '').replace(/\s+/g, ' ').trim().slice(0, 280);
+const evidenceLabel = x => x.evidence === 'video' ? (x.has_speech ? 'watched, has speech' : 'watched, no speech') : 'from images';
+const hasFilters = () => Boolean($('q').value.trim() || filters.use || filters.kind || filters.type ||
+  filters.speech || filters.collection || filters.creator || filters.craft || filters.savedFrom || filters.savedTo);
+const emptyText = () => hasFilters() ? 'No analysed posts match these filters.' : 'No posts analysed yet.';
+
+function readInputs() {
+  filters.type = $('typeFilter').value;
+  filters.speech = $('speechFilter').value;
+  filters.collection = $('collectionFilter').value;
+  filters.creator = $('creatorFilter').value.trim().replace(/^@/, '');
+  filters.savedFrom = $('savedFrom').value;
+  filters.savedTo = $('savedTo').value;
+  if (filters.savedFrom && filters.savedTo && filters.savedFrom > filters.savedTo) {
+    [filters.savedFrom, filters.savedTo] = [filters.savedTo, filters.savedFrom];
+    $('savedFrom').value = filters.savedFrom;
+    $('savedTo').value = filters.savedTo;
+  }
+}
+
+function syncSelects() {
+  $('typeFilter').value = filters.type;
+  $('speechFilter').value = filters.speech;
+  $('savedFrom').value = filters.savedFrom;
+  $('savedTo').value = filters.savedTo;
+  $('creatorFilter').value = filters.creator ? '@' + filters.creator : '';
+  const sel = $('collectionFilter');
+  if ([...sel.options].some(o => o.value === filters.collection)) sel.value = filters.collection;
+}
+
+function syncBarPressed() {
+  document.querySelectorAll('.bar-row[data-filter-key]').forEach(row => {
+    row.setAttribute('aria-pressed', String(String(filters[row.dataset.filterKey] || '') === row.dataset.filterValue));
+  });
+}
+
+function updateChips() {
+  syncBarPressed();
+  const host = $('chips');
+  host.replaceChildren();
+  const chips = [];
+  const add = (label, clear) => chips.push([label, clear]);
+
+  if (filters.use) add('use: ' + filters.use, () => { filters.use = ''; });
+  if (filters.kind) add('kind: ' + filters.kind, () => { filters.kind = ''; });
+  if (filters.type) add('type: ' + typeLabel(filters.type), () => { filters.type = ''; });
+  if (filters.speech) add(filters.speech === '1' ? 'has speech' : 'silent video', () => { filters.speech = ''; });
+  const parsed = parsedQuery();
+  for (const name of parsed.need) add('+ tag: ' + name, () => setTagToken(name, null));
+  for (const name of parsed.drop) add('- tag: ' + name, () => setTagToken(name, null));
+  if (filters.craft) add('craft only', () => { filters.craft = false; $('craftOnly').checked = false; });
+  if (filters.collection) {
+    const opt = $('collectionFilter').selectedOptions[0];
+    const name = opt ? opt.textContent.replace(/\s*\(\d[\d,]*\)\s*$/, '') : filters.collection;
+    add('collection: ' + name, () => { filters.collection = ''; });
+  }
+  if (filters.creator) add('creator: @' + filters.creator, () => { filters.creator = ''; });
+  if (filters.savedFrom) add('saved ≥ ' + fmtDay(filters.savedFrom), () => { filters.savedFrom = ''; });
+  if (filters.savedTo) add('saved ≤ ' + fmtDay(filters.savedTo), () => { filters.savedTo = ''; });
+
+  for (const [label, clear] of chips) {
+    const b = el('button', 'chip', label + ' ✕');
+    b.type = 'button';
+    b.title = 'Remove filter';
+    b.onclick = () => { clear(); syncSelects(); resetFeed(); };
+    host.append(b);
+  }
+  if (chips.length) {
+    const clear = el('button', 'chip clear', 'Clear all');
+    clear.type = 'button';
+    clear.onclick = clearAll;
+    host.append(clear);
+  }
+  syncTagBrowser();
+}
+
+function clearAll() {
+  filters.use = filters.kind = filters.type = filters.speech = filters.collection = filters.creator = filters.savedFrom = filters.savedTo = '';
+  filters.craft = false;
+  $('craftOnly').checked = false;
+  $('q').value = '';
+  $('typeFilter').value = '';
+  $('speechFilter').value = '';
+  $('collectionFilter').value = '';
+  $('creatorFilter').value = '';
+  $('savedFrom').value = '';
+  $('savedTo').value = '';
+  $('sort').value = 'saved';
+  sortTouched = false;
+  autoSort = false;
+  resetFeed();
+}
+
+/* ---------- booru query: "+tag" requires, "-tag" excludes, everything else is full text ---------- */
+const queryTokens = () => $('q').value.trim().split(/\s+/).filter(Boolean);
+const tagToken = (tok) => /^[+-]/.test(tok) && tok.length > 1 ? tok.slice(1).toLowerCase() : null;
+
+function parsedQuery() {
+  const words = [], need = [], drop = [];
+  for (const tok of queryTokens()) {
+    const name = tagToken(tok);
+    if (name) (tok[0] === '+' ? need : drop).push(name);
+    else words.push(tok);
+  }
+  return {words, need: [...new Set(need)], drop: [...new Set(drop)].filter(n => !need.includes(n))};
+}
+const isRequired = name => parsedQuery().need.includes(String(name || '').toLowerCase());
+const isExcluded = name => parsedQuery().drop.includes(String(name || '').toLowerCase());
+
+function setTagToken(name, mode) {  // mode: 'need' | 'drop' | null (null removes it)
+  const key = String(name || '').toLowerCase();
+  const tokens = queryTokens().filter(tok => tagToken(tok) !== key);
+  if (mode) tokens.push((mode === 'need' ? '+' : '-') + key);
+  $('q').value = tokens.join(' ');
+}
+
+function toggleTagToken(name, exclude) {
+  const active = exclude ? isExcluded(name) : isRequired(name);
+  setTagToken(name, active ? null : (exclude ? 'drop' : 'need'));
+  autoSortForQuery();
+  resetFeed();
+}
+
+function autoSortForQuery() {
+  const words = parsedQuery().words.length, sort = $('sort');
+  if (words && !sortTouched && sort.value === 'saved') { sort.value = 'relevance'; autoSort = true; }
+  else if (!words && autoSort && sort.value === 'relevance') { sort.value = 'saved'; autoSort = false; }
+}
+
+function goToLibrary() {
+  const panel = $('library');
+  if (!panel) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  panel.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
+  const title = $('libraryTitle');
+  if (title) title.focus({preventScroll: true});
+}
+
+function filterByTag(name, opts = {}) {
+  if (!name) return;
+  closeRewatch();
+  closeEmbed();
+  toggleTagToken(name, false);
+  if (!opts.noScroll) goToLibrary();
+}
+
+function toggleFacet(key, value) {
+  if (!value) return;
+  closeRewatch();
+  filters[key] = filters[key] === value ? '' : value;
+  if (key === 'type') $('typeFilter').value = filters[key];
+  if (key === 'collection') $('collectionFilter').value = filters[key];
+  if (key === 'creator') $('creatorFilter').value = filters[key] ? '@' + filters[key] : '';
+  resetFeed();
+  goToLibrary();
+}
+
+function tagButton(name, type, opts = {}) {
+  const b = el('button', 'tag t-' + (type || 'subject'), name);
+  b.type = 'button';
+  const title = opts.title || ('Filter the library by tag “' + name + '”');
+  b.title = title;
+  b.setAttribute('aria-label', title);
+  if (opts.count != null) b.append(el('span', 'n', fmt(opts.count)));
+  const active = opts.active != null ? opts.active : isRequired(name);
+  if (active) b.setAttribute('aria-pressed', 'true');
+  b.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (opts.onClick) opts.onClick();
+    else filterByTag(name);
+  });
+  return b;
+}
+
+function bars(host, rows, key) {
+  // Do not replace rows under the pointer or keyboard focus; the 4s state poll
+  // would otherwise yank a row away mid-click or restart its hover state.
+  if (host.matches(':hover') || host.contains(document.activeElement)) return;
+  host.replaceChildren();
+  if (!rows || !rows.length) { host.append(el('div', 'empty', 'Nothing yet')); return; }
+  const norm = rows.map(r => r.length >= 3
+    ? {value: String(r[0]), name: r[1] || String(r[0]), n: Number(r[2]) || 0}
+    : {value: String(r[0]), name: String(r[0]), n: Number(r[1]) || 0});
+  const max = Math.max(1, ...norm.map(r => r.n));
+  const total = norm.reduce((a, r) => a + r.n, 0) || 1;
+  for (const r of norm) {
+    const active = key && String(filters[key] || '') === r.value;
+    const row = el(key ? 'button' : 'div', 'bar-row' + (key ? '' : ' static'));
+    if (key) {
+      row.type = 'button';
+      row.dataset.filterKey = key;
+      row.dataset.filterValue = r.value;
+      row.setAttribute('aria-pressed', String(active));
+      row.onclick = () => {
+        filters[key] = active ? '' : r.value;
+        if (key === 'collection') $('collectionFilter').value = filters[key];
+        resetFeed();
+      };
+    }
+    row.title = `${r.name || 'unknown'}: ${fmt(r.n)} posts (${Math.round(100 * r.n / total)}%)`;
+    const track = el('div', 'track'), fillEl = el('div', 'fill');
+    fillEl.style.width = (100 * r.n / max) + '%';
+    track.append(fillEl);
+    row.append(el('span', 'name', r.name || 'unknown'), track, el('span', 'num', fmt(r.n)));
+    host.append(row);
+  }
+}
+
+function duration(min) {
+  if (!isFinite(min)) return '–';
+  if (min < 1) return '< 1 min';
+  if (min < 90) return Math.round(min) + ' min';
+  return (min / 60).toFixed(1) + ' h';
+}
+
+function renderState(s) {
+  const done = Number(s.done) || 0;
+  if (lastDone >= 0 && done !== lastDone) lastChange = Date.now();
+  if (lastDone >= 0 && done > lastDone && feed.items.length) {
+    freshPending += done - lastDone;
+    showNewPosts(freshPending);
+  } else if (lastDone >= 0 && done < lastDone) {
+    hideNewPosts();
+  }
+  lastDone = done;
+
+  $('done').textContent = fmt(done);
+  $('target').textContent = fmt(s.target);
+  const pct = s.target ? Math.min(100, 100 * done / s.target) : 0;
+  $('meterFill').style.width = pct + '%';
+  $('meter').setAttribute('aria-valuemax', s.target);
+  $('meter').setAttribute('aria-valuenow', done);
+  $('heroSub').textContent = `${pct.toFixed(1)}% · ${fmt(s.harvested)} fetched from Instagram · ${fmt(s.queued)} queued` +
+    (s.failed ? ` · ${fmt(s.failed)} failed` : '') + (s.too_large ? ` · ${fmt(s.too_large)} too large` : '');
+  $('rate').textContent = s.per_min ? Number(s.per_min).toFixed(1) : '0';
+  const left = (Number(s.target) || 0) - done;
+  $('eta').textContent = left <= 0 ? 'Done' : s.per_min ? duration(left / s.per_min) : '–';
+  $('etaSub').textContent = left <= 0 ? 'everything is analysed' : s.per_min ? `${fmt(left)} posts to go` : 'no posts analysed in the last 5 min';
+  $('bundles').textContent = fmt(s.bundles_waiting);
+  $('uncat').textContent = fmt(s.uncategorized);
+  $('uncatSub').textContent = `of ${fmt(s.harvested)} fetched are in no collection`;
+
+  bars($('byUse'), s.by_use, 'use');
+  bars($('byKind'), s.by_kind, 'kind');
+  bars($('byColl'), s.by_collection, 'collection');
+
+  const colSel = $('collectionFilter');
+  const current = filters.collection;
+  const colRows = s.by_collection || [];
+  const colSig = JSON.stringify(colRows.map(([id, name]) => [String(id), String(name || id)]));
+  if (colSel.dataset.sig !== colSig && document.activeElement !== colSel) {
+    colSel.replaceChildren(new Option('All collections', ''));
+    for (const [id, name, n] of colRows) {
+      colSel.append(new Option(`${name || id} (${fmt(n)})`, String(id)));
+    }
+    colSel.dataset.sig = colSig;
+  } else if (colSel.dataset.sig === colSig) {
+    // Update counts in place so an open dropdown is not closed by the poll.
+    const counts = new Map(colRows.map(([id, name, n]) => [String(id), [name, n]]));
+    for (const opt of colSel.options) {
+      if (!opt.value) continue;
+      const hit = counts.get(opt.value);
+      if (hit) opt.textContent = `${hit[0] || opt.value} (${fmt(hit[1])})`;
+    }
+  }
+  if (current && [...colSel.options].some(o => o.value === current)) colSel.value = current;
+  else if (current) filters.collection = '';
+
+  const hasDates = (Number(s.saved_at_count) || 0) > 0;
+  for (const id of ['savedFrom', 'savedTo']) {
+    $(id).disabled = !hasDates;
+    $(id).title = hasDates ? 'Filter by exact save date' : 'Import saved_posts.json to enable save-date filters';
+  }
+  const dateOpt = $('sort').querySelector('option[value="saved_date"]');
+  if (dateOpt) {
+    dateOpt.disabled = !hasDates;
+    if (!hasDates && $('sort').value === 'saved_date') $('sort').value = 'saved';
+  }
+  const allDates = Number(s.harvested) > 0 && Number(s.saved_at_count) >= Number(s.harvested);
+  $('savedSummary').textContent = allDates
+    ? `Save dates: exact dates imported for all ${fmt(s.harvested)} posts.`
+    : hasDates
+      ? `Save dates: ${fmt(s.saved_at_count)} of ${fmt(s.harvested)} posts have exact dates — click for import details.`
+      : 'Save dates: not imported — cards show saved order. Click for the one-time import.';
+
+  const active = (Number(s.per_min) || 0) > 0 ||
+    (Date.now() - lastChange < 60000 && done > 0 && Number(s.bundles_waiting) > 0);
+  $('dot').className = 'dot' + (active ? ' on' : '');
+  $('liveText').textContent = active ? 'Analysing now' : left <= 0 ? 'Complete' : 'Idle: no new posts in the last 5 minutes';
+}
+
+async function refreshState() {
+  // Keep the background dashboard still while the embed dialog is open.
+  if (document.body.classList.contains('modal-open')) return;
+  try {
+    const res = await fetch('/api/state', {cache: 'no-cache'});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    renderState(await res.json());
+  } catch (e) {
+    $('dot').className = 'dot err';
+    $('liveText').textContent = 'Dashboard server not answering';
+  }
+}
+
+function showNewPosts(n) {
+  const b = $('newPosts');
+  b.textContent = fmt(n) + ' new · Refresh';
+  b.hidden = false;
+}
+function hideNewPosts() {
+  $('newPosts').hidden = true;
+  freshPending = 0;
+}
+
+function savedLabel(x) {
+  if (x.saved_at) {
+    return {
+      text: 'Saved ' + fmtDateTime(x.saved_at),
+      exact: true,
+      title: 'When you saved this post, from your Instagram data export.'
+    };
+  }
+  if (x.feed_pos != null) {
+    return {
+      text: 'Saved order #' + fmt(Number(x.feed_pos) + 1),
+      exact: false,
+      title: 'Saved order from the last harvest: #1 is the newest item in the saved feed. Import saved_posts.json for exact dates.'
+    };
+  }
+  return {
+    text: 'Saved date unknown',
+    exact: false,
+    title: 'Instagram does not expose the save timestamp in the saved feed.'
+  };
+}
+
+const TAG_ORDER = ['technique', 'tool', 'format', 'editing', 'audio', 'tone', 'intent', 'meta', 'subject'];
+
+function watchTagEntries(x) {
+  const out = [], seen = new Set();
+  const source = x.watch_tags || {};
+  const counts = x.tag_counts || {};
+  const add = (type, name) => {
+    name = String(name || '').trim();
+    const key = name.toLowerCase();
+    if (!name || seen.has(key)) return;
+    seen.add(key);
+    out.push({type, name, count: counts[key] || 0});
+  };
+  for (const type of TAG_ORDER) for (const name of source[type] || []) add(type, name);
+  for (const [type, names] of Object.entries(source)) {
+    if (TAG_ORDER.includes(type)) continue;
+    for (const name of names || []) add(type, name);
+  }
+  // Most-used tags first, so the collapsed row shows the tags with the most posts.
+  out.sort((a, b) => (b.count - a.count) || a.name.localeCompare(b.name));
+  return out;
+}
+
+function cardTagRow(x) {
+  const entries = watchTagEntries(x);
+  if (!entries.length) return null;
+  const row = el('div', 'tagrow card-tags');
+  let expanded = false;
+  const render = () => {
+    row.replaceChildren(el('span', 'tag-label', 'Tagged'));
+    let visible = expanded ? entries : entries.slice(0, 10);
+    if (!expanded) {
+      // a tag you are filtering on must stay visible even when it is not in the top 10
+      const forced = [...parsedQuery().need, ...parsedQuery().drop];
+      for (const name of forced) {
+        const hit = entries.find(e => e.name.toLowerCase() === name);
+        if (hit && !visible.some(e => e.name === hit.name)) {
+          visible = visible.slice(0, 9).concat(hit);
+          visible.sort((a, b) => (b.count - a.count) || a.name.localeCompare(b.name));
+        }
+      }
+    }
+    for (const t of visible) row.append(tagButton(t.name, t.type, {count: t.count || null}));
+    if (entries.length > 10) {
+      const more = el('button', 'tag tag-more', expanded ? 'Show less' : `+${entries.length - visible.length} more`);
+      more.type = 'button';
+      more.title = expanded ? 'Collapse tags' : 'Show every tag on this post';
+      more.setAttribute('aria-expanded', String(expanded));
+      more.addEventListener('click', e => {
+        e.stopPropagation();
+        expanded = !expanded;
+        render();
+      });
+      row.append(more);
+    }
+  };
+  render();
+  return row;
+}
+
+function card(x) {
+  const art = el('article', 'card');
+  art.dataset.code = x.code || '';
+  const url = canonicalUrl(x);
+  const type = typeLabel(x.type);
+  const user = x.user || 'unknown';
+
+  const thumb = el('button', 'thumb');
+  thumb.type = 'button';
+  thumb.dataset.type = x.type || 'post';
+  const isVideo = x.type === 'reel' || x.type === 'video';
+  thumb.setAttribute('aria-label', `${isVideo ? 'Watch' : 'Open'} ${type.toLowerCase()} by @${user} ${isVideo ? 'in the dashboard player' : 'in an Instagram embed'}`);
+  thumb.setAttribute('aria-haspopup', 'dialog');
+  thumb.setAttribute('aria-controls', 'modal');
+  thumb.onclick = () => openEmbed(x, thumb);
+
+  const fallback = el('span', 'thumb-fallback');
+  fallback.append(
+    el('span', 'thumb-type', type.toUpperCase()),
+    el('span', 'thumb-user', '@' + user),
+    el('span', 'thumb-glyph', x.type === 'photo' ? '⤢' : '▶')
+  );
+
+  if (x.code) {
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.alt = '';
+    img.src = '/api/thumb?code=' + encodeURIComponent(x.code);
+    img.addEventListener('load', () => thumb.classList.add('loaded'));
+    img.addEventListener('error', () => {
+      thumb.classList.add('failed');
+      img.remove();
+    });
+    thumb.append(fallback, img);
+  } else {
+    thumb.append(fallback);
+  }
+
+  thumb.append(el('span', 'thumb-badge', type.toUpperCase()));
+  if (isVideo) thumb.append(el('span', 'thumb-play', '▶'));
+  const thumbDur = fmtDur(x.duration);
+  if (thumbDur) thumb.append(el('span', 'thumb-dur', thumbDur));
+  thumb.append(el('span', 'thumb-open', '↗'));
+
+  const body = el('div', 'body');
+  const top = el('div', 'top');
+  const a = el('a', null, '@' + user);
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  top.append(a);
+  top.append(tagButton('only @' + user, 'meta', {
+    active: filters.creator === user,
+    title: `Show only posts by @${user}`,
+    onClick: () => toggleFacet('creator', user)
+  }));
+  top.append(tagButton(type, 'type', {
+    active: filters.type === x.type,
+    title: `Show only ${type.toLowerCase()} posts`,
+    onClick: () => toggleFacet('type', x.type)
+  }));
+  if (x.useful_for) top.append(tagButton(x.useful_for, 'use', {
+    active: filters.use === x.useful_for,
+    title: `Show posts useful for ${x.useful_for}`,
+    onClick: () => toggleFacet('use', x.useful_for)
+  }));
+  if (x.kind) top.append(tagButton(x.kind, 'kind', {
+    active: filters.kind === x.kind,
+    title: `Show posts of kind ${x.kind}`,
+    onClick: () => toggleFacet('kind', x.kind)
+  }));
+  top.append(el('span', null, evidenceLabel(x)));
+  body.append(top);
+
+  const text = x.summary || shortCaption(x.caption);
+  body.append(el('p', null, text || 'No summary yet.'));
+
+  const tags = cardTagRow(x);
+  if (tags) body.append(tags);
+
+  if (x.has_rewatch) {
+    const actions = el('div', 'card-actions');
+    const b = el('button', 'breakdown-link', 'Full breakdown →');
+    b.type = 'button';
+    b.title = 'Open steps, timeline and every tag';
+    b.onclick = () => openRewatch(x.code, b);
+    actions.append(b);
+    body.append(actions);
+  }
+
+  const shown = parseShown(x.on_screen_text);
+  if (x.transcript || shown.length) {
+    const details = el('details');
+    details.append(el('summary', null, 'Transcript and on-screen text'));
+    if (x.transcript) details.append(el('div', null, x.transcript));
+    if (shown.length) details.append(el('div', null, 'On screen: ' + shown.join(' · ')));
+    body.append(details);
+  }
+
+  const meta = el('div', 'meta');
+  const saved = savedLabel(x);
+  const savedEl = el('span', 'saved' + (saved.exact ? '' : ' approx'), saved.text);
+  savedEl.title = saved.title;
+  meta.append(savedEl);
+  if (x.posted) meta.append(el('span', 'posted', 'Posted ' + fmtDate(x.posted)));
+  if (thumbDur) meta.append(el('span', null, thumbDur));
+  if (x.likes) meta.append(el('span', null, compact(x.likes) + ' likes'));
+  if (x.collection_names && x.collection_names.length) {
+    const wrap = el('span', 'meta-tags');
+    wrap.append(el('span', null, 'In '));
+    x.collection_names.forEach((name, i) => {
+      const cid = String((x.collections || [])[i] || '');
+      wrap.append(tagButton(name, 'collection', {
+        active: filters.collection === cid,
+        title: `Show the “${name}” collection`,
+        onClick: () => toggleFacet('collection', cid)
+      }));
+    });
+    meta.append(wrap);
+  }
+  body.append(meta);
+
+  art.append(thumb, body);
+  return art;
+}
+
+function setModalLoading(title, note) {
+  const t = $('modalLoadingTitle'), n = $('modalLoadingNote');
+  if (t) t.textContent = title;
+  if (n) n.textContent = note;
+}
+
+let activePlayer = null;
+
+function destroyPlayer() {
+  const player = activePlayer;
+  if (!player) return;
+  activePlayer = null;
+  try { player.cleanup(); } catch (e) {}
+  try {
+    const full = document.fullscreenElement;
+    if (full && player.root.contains(full)) {
+      const out = document.exitFullscreen();
+      if (out && out.catch) out.catch(() => {});
+    }
+  } catch (e) {}
+  player.root.remove();
+}
+
+function resetModalMedia() {
+  destroyPlayer();
+  $('modalFrame').querySelectorAll('iframe, video, .player, .modal-fallback').forEach(node => node.remove());
+  $('modalLoading').classList.remove('hide');
+}
+
+function showEmbed(x) {
+  const loading = $('modalLoading');
+  setModalLoading('Loading Instagram…', 'Photos and carousels load in Instagram’s embed.');
+  const iframe = document.createElement('iframe');
+  iframe.title = 'Instagram embed: @' + (x.user || 'unknown');
+  iframe.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture';
+  iframe.allowFullscreen = true;
+  iframe.addEventListener('load', () => loading.classList.add('hide'));
+  iframe.src = canonicalUrl(x) + 'embed/';
+  $('modalFrame').append(iframe);
+}
+
+function showVideoFallback(x, note) {
+  destroyPlayer();
+  const frame = $('modalFrame');
+  frame.querySelectorAll('iframe, video, .player, .modal-fallback').forEach(node => node.remove());
+  const box = el('div', 'modal-fallback');
+  if (x.code) {
+    const img = document.createElement('img');
+    img.src = '/api/thumb?code=' + encodeURIComponent(x.code);
+    img.alt = '';
+    img.addEventListener('error', () => img.remove());
+    box.append(img);
+  }
+  const p = el('p', null, note + ' ');
+  const a = el('a', null, 'Open on Instagram ↗');
+  a.href = canonicalUrl(x);
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  p.append(a);
+  box.append(p);
+  const retry = el('button', 'chip', 'Try again');
+  retry.type = 'button';
+  retry.onclick = () => openEmbed(x, lastFocus);
+  box.append(retry);
+  frame.append(box);
+  $('modalLoading').classList.add('hide');
+}
+
+function showDirectVideo(x, token) {
+  const loading = $('modalLoading');
+  setModalLoading('Loading video…', 'Fetching the video from Instagram. The first play can take a moment.');
+
+  const root = el('div', 'player');
+  const stage = el('div', 'player-stage');
+  const video = document.createElement('video');
+  video.playsInline = true;
+  video.preload = 'metadata';
+  video.poster = x.code ? '/api/thumb?code=' + encodeURIComponent(x.code) : '';
+  video.setAttribute('aria-label', 'Instagram video by @' + (x.user || 'unknown'));
+
+  const buffer = el('div', 'player-buffer');
+  buffer.setAttribute('aria-hidden', 'true');
+  stage.append(video, buffer);
+
+  const bar = el('div', 'player-bar');
+  const seekRow = el('div', 'player-seek');
+  const range = document.createElement('input');
+  range.type = 'range';
+  range.className = 'player-range';
+  range.min = '0';
+  range.max = '1000';
+  range.step = '1';
+  range.value = '0';
+  range.setAttribute('aria-label', 'Seek video');
+  const time = el('span', 'player-time', '0:00 / 0:00');
+  time.setAttribute('aria-hidden', 'true');
+  seekRow.append(range, time);
+
+  const buttons = el('div', 'player-buttons');
+  const btn = (label, aria, cls) => {
+    const b = el('button', 'player-btn' + (cls ? ' ' + cls : ''), label);
+    b.type = 'button';
+    b.setAttribute('aria-label', aria);
+    b.title = aria;
+    buttons.append(b);
+    return b;
+  };
+  const playBtn = btn('▶', 'Play', 'primary');
+  const backBtn = btn('−10s', 'Rewind 10 seconds');
+  const fwdBtn = btn('+10s', 'Forward 10 seconds');
+  const muteBtn = btn('🔊', 'Mute');
+  const speedBtn = btn('1×', 'Playback speed: normal');
+  buttons.append(el('span', 'player-spacer'));
+  const fsBtn = btn('⛶', 'Fullscreen');
+  bar.append(seekRow, buttons);
+
+  let scrubbing = false;
+  let settled = false;
+  let failed = false;
+  let timer = 0;
+  const clear = () => { if (timer) { clearTimeout(timer); timer = 0; } };
+
+  function paint() {
+    const dur = Number(video.duration);
+    const pct = dur > 0 && isFinite(dur) ? Math.min(100, Math.max(0, (video.currentTime / dur) * 100)) : 0;
+    range.style.setProperty('--p', pct.toFixed(2) + '%');
+    if (!scrubbing) {
+      range.value = String(Math.round(pct * 10));
+      time.textContent = clock(video.currentTime) + ' / ' + clock(dur);
+    }
+  }
+
+  function setPlaying() {
+    const paused = video.paused;
+    playBtn.textContent = paused ? '▶' : '❚❚';
+    const label = paused ? 'Play' : 'Pause';
+    playBtn.setAttribute('aria-label', label);
+    playBtn.title = label;
+  }
+
+  function toggle() {
+    if (video.paused) {
+      const p = video.play();
+      if (p && p.catch) p.catch(() => {});
+    } else {
+      video.pause();
+    }
+  }
+
+  function skip(seconds) {
+    const dur = Number(video.duration);
+    if (!(dur > 0) || !isFinite(dur)) return;
+    video.currentTime = Math.min(dur, Math.max(0, video.currentTime + seconds));
+    paint();
+  }
+
+  function setMuted() {
+    const muted = video.muted || video.volume === 0;
+    muteBtn.textContent = muted ? '🔇' : '🔊';
+    const label = muted ? 'Unmute' : 'Mute';
+    muteBtn.setAttribute('aria-label', label);
+    muteBtn.title = label;
+    muteBtn.setAttribute('aria-pressed', String(muted));
+  }
+
+  const speeds = [1, 1.25, 1.5, 2, 0.75];
+  function cycleSpeed() {
+    const i = speeds.indexOf(video.playbackRate);
+    const next = speeds[(i + 1) % speeds.length] || 1;
+    video.playbackRate = next;
+    speedBtn.textContent = next + '×';
+    const label = 'Playback speed: ' + next + '×';
+    speedBtn.setAttribute('aria-label', label);
+    speedBtn.title = label;
+  }
+
+  function syncFullscreen() {
+    const label = document.fullscreenElement === root ? 'Exit fullscreen' : 'Fullscreen';
+    fsBtn.setAttribute('aria-label', label);
+    fsBtn.title = label;
+  }
+
+  function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement === root) {
+        const p = document.exitFullscreen();
+        if (p && p.catch) p.catch(() => {});
+      } else if (root.requestFullscreen) {
+        const p = root.requestFullscreen();
+        if (p && p.catch) p.catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  function onKey(e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = e.target && e.target.tagName;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && e.target !== range) return;
+    if (e.key === ' ' || e.key === 'k' || e.key === 'K') {
+      if (e.key === ' ' && tag === 'BUTTON') return;
+      e.preventDefault();
+      toggle();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      skip(-10);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      skip(10);
+    } else if (e.key === 'm' || e.key === 'M') {
+      e.preventDefault();
+      video.muted = !video.muted;
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      toggleFullscreen();
+    }
+  }
+
+  function onRangeInput() {
+    scrubbing = true;
+    const dur = Number(video.duration);
+    if (dur > 0 && isFinite(dur)) {
+      const frac = range.valueAsNumber / 1000;
+      range.style.setProperty('--p', (frac * 100).toFixed(2) + '%');
+      time.textContent = clock(dur * frac) + ' / ' + clock(dur);
+    }
+  }
+
+  function commitSeek() {
+    const dur = Number(video.duration);
+    if (dur > 0 && isFinite(dur)) video.currentTime = dur * (range.valueAsNumber / 1000);
+    scrubbing = false;
+    paint();
+  }
+
+  const okay = () => {
+    if (settled) return;
+    settled = true;
+    clear();
+    if (token === modalToken) loading.classList.add('hide');
+  };
+  const bad = note => {
+    if (failed || token !== modalToken) return;
+    failed = true;
+    settled = true;
+    clear();
+    showVideoFallback(x, note);
+  };
+
+  playBtn.addEventListener('click', toggle);
+  backBtn.addEventListener('click', () => skip(-10));
+  fwdBtn.addEventListener('click', () => skip(10));
+  muteBtn.addEventListener('click', () => { video.muted = !video.muted; });
+  speedBtn.addEventListener('click', cycleSpeed);
+  fsBtn.addEventListener('click', toggleFullscreen);
+  range.addEventListener('input', onRangeInput);
+  range.addEventListener('change', commitSeek);
+  range.addEventListener('pointerup', commitSeek);
+  video.addEventListener('click', toggle);
+  video.addEventListener('play', setPlaying);
+  video.addEventListener('pause', setPlaying);
+  video.addEventListener('ended', setPlaying);
+  video.addEventListener('volumechange', setMuted);
+  video.addEventListener('loadedmetadata', () => { paint(); okay(); });
+  video.addEventListener('durationchange', paint);
+  video.addEventListener('timeupdate', paint);
+  video.addEventListener('seeking', () => buffer.classList.add('on'));
+  video.addEventListener('seeked', () => buffer.classList.remove('on'));
+  video.addEventListener('waiting', () => buffer.classList.add('on'));
+  video.addEventListener('stalled', () => buffer.classList.add('on'));
+  video.addEventListener('playing', () => buffer.classList.remove('on'));
+  video.addEventListener('canplay', () => { buffer.classList.remove('on'); okay(); });
+  video.addEventListener('error', () => bad('This video could not be played here.'));
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('fullscreenchange', syncFullscreen);
+
+  const cleanup = () => {
+    failed = true;
+    clear();
+    document.removeEventListener('keydown', onKey);
+    document.removeEventListener('fullscreenchange', syncFullscreen);
+    try { video.pause(); } catch (e) {}
+    try {
+      video.removeAttribute('src');
+      video.load();
+    } catch (e) {}
+  };
+
+  root.append(stage, bar);
+  $('modalFrame').append(root);
+  activePlayer = { root, cleanup };
+  setPlaying();
+  setMuted();
+  paint();
+  timer = setTimeout(() => bad('The video took too long to load. Try again, or open it on Instagram.'), 90000);
+  video.src = '/api/video?code=' + encodeURIComponent(x.code) + '&type=' + encodeURIComponent(x.type || '');
+}
+
+function openEmbed(x, trigger) {
+  lastFocus = trigger || lastFocus;
+  modalToken++;
+  const token = modalToken;
+  const modal = $('modal');
+  $('modalTitle').textContent = '@' + (x.user || 'unknown') + ' · ' + typeLabel(x.type);
+  const saved = savedLabel(x);
+  $('modalMeta').textContent = saved.text;
+  $('modalMeta').title = saved.title;
+  $('modalLink').href = canonicalUrl(x);
+
+  resetModalMedia();
+  modal.hidden = false;
+  document.body.classList.add('modal-open');
+  const main = document.querySelector('main');
+  if (main) main.inert = true;
+  requestAnimationFrame(() => $('modalClose').focus());
+
+  if ((x.type === 'reel' || x.type === 'video') && x.code) {
+    showDirectVideo(x, token);
+  } else {
+    showEmbed(x);
+  }
+}
+
+function closeEmbed() {
+  const modal = $('modal');
+  if (modal.hidden) return;
+  modalToken++;
+  modal.hidden = true;
+  document.body.classList.remove('modal-open');
+  const main = document.querySelector('main');
+  if (main) main.inert = false;
+  resetModalMedia();
+  $('modalLoading').classList.add('hide');
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+  lastFocus = null;
+}
+
+$('modal').addEventListener('click', e => {
+  if (e.target === $('modal')) closeEmbed();
+});
+$('modalClose').addEventListener('click', closeEmbed);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeEmbed();
+});
+
+let ready = false;
+
+function trimCache() {
+  while (pageCache.size > 60) pageCache.delete(pageCache.keys().next().value);
+}
+
+function updateFeedCount() {
+  const loaded = feed.items.length, total = feed.total;
+  if (!total) {
+    $('feedCount').textContent = '0 posts';
+    return;
+  }
+  $('feedCount').textContent = `Showing ${fmt(loaded)} of ${fmt(total)}` +
+    (hasFilters() ? ' matches' : ' analysed posts');
+}
+
+function updateFeedFoot() {
+  $('loadMore').hidden = !feed.hasMore;
+  $('feedEnd').hidden = feed.hasMore || !feed.total;
+  if (!feed.hasMore && feed.total) {
+    $('feedEnd').textContent = 'End of ' + fmt(feed.total) + ' posts';
+  }
+}
+
+function renderCards(items, reset) {
+  const animate = reset === true && !firstLoad && seenPks.size > 0;
+  const frag = document.createDocumentFragment();
+  for (const x of items) {
+    const node = card(x);
+    if (animate && !seenPks.has(x.pk)) node.classList.add('fresh');
+    seenPks.add(x.pk);
+    frag.append(node);
+  }
+  $('feed').append(frag);
+}
+
+function applyPage(data, reset) {
+  const items = Array.isArray(data.items) ? data.items : [];
+  const first = reset === true;
+  feed.total = Number(data.total) || 0;
+  feed.offset = (Number(data.offset) || 0) + items.length;
+  feed.hasMore = Boolean(data.has_more);
+  feed.items.push(...items);
+  if (first) $('feed').replaceChildren();
+  if (!items.length && first) {
+    $('feed').append(el('div', 'empty', emptyText()));
+  } else {
+    renderCards(items, first);
+  }
+  updateFeedCount();
+  updateFeedFoot();
+  firstLoad = false;
+}
+
+function buildParams(offset, force) {
+  const p = new URLSearchParams();
+  p.set('limit', PAGE_SIZE);
+  p.set('offset', offset);
+  p.set('sort', $('sort').value || 'saved');
+  const parsed = parsedQuery();
+  const q = parsed.words.join(' ').trim();
+  if (q) p.set('q', q);
+  if (parsed.need.length) p.set('tags_all', parsed.need.join(','));
+  if (parsed.drop.length) p.set('tags_none', parsed.drop.join(','));
+  if (filters.craft) p.set('craft', '1');
+  if (filters.use) p.set('use', filters.use);
+  if (filters.kind) p.set('kind', filters.kind);
+  if (filters.type) p.set('type', filters.type);
+  if (filters.speech) p.set('speech', filters.speech);
+  if (filters.collection) p.set('collection', filters.collection);
+  if (filters.creator) p.set('creator', filters.creator);
+  if (filters.savedFrom) p.set('saved_from', filters.savedFrom);
+  if (filters.savedTo) p.set('saved_to', filters.savedTo);
+  if (force) p.set('_', String(Date.now()));
+  return p;
+}
+
+function maybeFillViewport() {
+  clearTimeout(fillTimer);
+  fillTimer = setTimeout(() => {
+    if (feed.hasMore && !feed.loading &&
+        $('sentinel').getBoundingClientRect().top < window.innerHeight + 700) {
+      loadPage(false);
+    }
+  }, 180);
+}
+
+async function loadPage(force) {
+  force = force === true;
+  if (!ready || feed.loading || !feed.hasMore) return;
+  const seq = feed.seq;
+  const offset = feed.offset;
+  const params = buildParams(offset, force);
+  const key = params.toString();
+
+  if (!force) {
+    const cached = pageCache.get(key);
+    if (cached && Date.now() - cached.ts < 60000) {
+      applyPage(cached.data, offset === 0);
+      maybeFillViewport();
+      return;
+    }
+    if (cached) pageCache.delete(key);
+  }
+
+  feed.loading = true;
+  $('loadMore').disabled = true;
+  $('loadMore').textContent = 'Loading…';
+  try {
+    const res = await fetch('/api/posts?' + params, {signal: feed.abort ? feed.abort.signal : undefined});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (seq !== feed.seq) return;
+    if (!force) {
+      pageCache.set(key, {data, ts: Date.now()});
+      trimCache();
+    }
+    applyPage(data, offset === 0);
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    if (seq !== feed.seq) return;
+    $('feedCount').textContent = 'Could not load posts';
+    if (!feed.items.length) {
+      $('feed').replaceChildren(el('div', 'empty', 'Could not load posts: ' + e.message));
+    }
+  } finally {
+    if (seq === feed.seq) {
+      feed.loading = false;
+      $('loadMore').disabled = false;
+      $('loadMore').textContent = 'Load more';
+      updateFeedFoot();
+      maybeFillViewport();
+    }
+  }
+}
+
+function resetFeed(force) {
+  force = force === true;
+  readInputs();
+  if (feed.abort) feed.abort.abort();
+  feed.abort = new AbortController();
+  feed.seq++;
+  feed.items = [];
+  feed.total = 0;
+  feed.offset = 0;
+  feed.hasMore = true;
+  feed.loading = false;
+  $('feed').replaceChildren();
+  $('feedCount').textContent = 'Loading…';
+  $('loadMore').hidden = true;
+  $('feedEnd').hidden = true;
+  hideNewPosts();
+  updateChips();
+  loadPage(force);
+}
+
+/* ---------- tag browser: every tag, most popular first ---------- */
+const TAG_PAGE = 120;
+const tagView = {type: '', q: '', limit: TAG_PAGE, data: null, seq: 0, cache: new Map()};
+
+function trimTagCache() {
+  if (tagView.cache.size <= 40) return;
+  const stale = [...tagView.cache.entries()].sort((a, b) => a[1].ts - b[1].ts).slice(0, tagView.cache.size - 40);
+  for (const [key] of stale) tagView.cache.delete(key);
+}
+
+async function loadTags() {
+  const seq = ++tagView.seq;
+  const key = tagView.type + '|' + tagView.q + '|' + tagView.limit;
+  const cached = tagView.cache.get(key);
+  if (cached && Date.now() - cached.ts < 60000) { applyTags(cached.data); return; }
+  $('tagStatus').textContent = 'Loading tags…';
+  try {
+    const p = new URLSearchParams({limit: tagView.limit});
+    if (tagView.type) p.set('type', tagView.type);
+    if (tagView.q) p.set('q', tagView.q);
+    const res = await fetch('/api/tags?' + p);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (seq !== tagView.seq) return;
+    tagView.cache.set(key, {data, ts: Date.now()});
+    trimTagCache();
+    applyTags(data);
+  } catch (e) {
+    if (seq === tagView.seq) $('tagStatus').textContent = 'Could not load tags: ' + e.message;
+  }
+}
+
+function applyTags(data) {
+  tagView.data = data;
+  if (!tagView.type && !tagView.q) {  // the badge is the library's tag count, not the filtered one
+    const total = $('tagTotal');
+    total.hidden = false;
+    total.textContent = fmt(data.total) + ' tags';
+  }
+  renderTagTabs(data);
+  renderTagList(data);
+}
+
+function renderTagTabs(data) {
+  const host = $('tagTabs');
+  const sig = JSON.stringify(data.type_counts || {});
+  if (host.dataset.sig !== sig) {
+    host.dataset.sig = sig;
+    host.replaceChildren();
+    const mk = (value, label, n) => {
+      const b = el('button', 'tagtab', label);
+      b.type = 'button';
+      b.role = 'tab';
+      b.dataset.type = value;
+      if (n != null) b.append(el('span', 'n', fmt(n)));
+      b.addEventListener('click', () => {
+        tagView.type = value;
+        tagView.limit = TAG_PAGE;
+        syncTagTabs();
+        loadTags();
+      });
+      host.append(b);
+    };
+    mk('', 'All');
+    const types = (data.types || []).slice().sort((a, b) =>
+      ((data.type_counts || {})[b] || 0) - ((data.type_counts || {})[a] || 0) || a.localeCompare(b));
+    for (const type of types) mk(type, type, (data.type_counts || {})[type]);
+  }
+  syncTagTabs();
+}
+
+function syncTagTabs() {
+  $('tagTabs').querySelectorAll('.tagtab').forEach(b => {
+    const on = b.dataset.type === tagView.type;
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+}
+
+const TAG_TYPE_ORDER = ['technique', 'tool', 'format', 'editing', 'audio', 'tone', 'intent', 'meta', 'subject'];
+
+function tagTypeOf(t) {
+  const types = t.types || [];
+  // inside a type tab use that type's colour, so the grid reads as one group
+  if (tagView.type && types.includes(tagView.type)) return tagView.type;
+  for (const type of TAG_TYPE_ORDER) if (types.includes(type)) return type;
+  return types[0] || 'subject';
+}
+
+function tagBrowserChip(t) {
+  const b = el('button', 'tag t-' + tagTypeOf(t));
+  b.type = 'button';
+  b.dataset.tag = t.name;
+  const sign = el('span', 'sign');
+  sign.hidden = true;
+  b.append(sign, document.createTextNode(t.name), el('span', 'n', fmt(t.count)));
+  b.title = 'Click to require “' + t.name + '” · Shift-click to exclude it · ' + fmt(t.count) + ' posts';
+  b.addEventListener('click', e => {
+    e.preventDefault();
+    toggleTagToken(t.name, e.shiftKey);
+  });
+  return b;
+}
+
+function renderTagList(data) {
+  const host = $('tagList');
+  host.replaceChildren();
+  if (!data.tags || !data.tags.length) {
+    host.append(el('div', 'empty', tagView.q
+      ? 'No tag matches “' + tagView.q + '”.'
+      : 'No tags yet — re-watch some posts first.'));
+  } else {
+    for (const t of data.tags) host.append(tagBrowserChip(t));
+  }
+  syncTagBrowser();
+  const shown = (data.tags || []).length;
+  $('tagStatus').textContent = data.total
+    ? 'Showing ' + fmt(shown) + ' of ' + fmt(data.total) +
+      (data.total > shown ? ' · most popular first' : '') + (tagView.q ? ' · matching “' + tagView.q + '”' : '')
+    : '';
+  $('tagMore').hidden = !data.has_more;
+}
+
+function syncTagBrowser() {
+  const parsed = parsedQuery();
+  $('tagList').querySelectorAll('button.tag').forEach(b => {
+    const key = String(b.dataset.tag || '').toLowerCase();
+    const need = parsed.need.includes(key), drop = parsed.drop.includes(key);
+    b.setAttribute('aria-pressed', String(need));
+    b.dataset.excluded = String(drop);
+    const sign = b.querySelector('.sign');
+    if (sign) {
+      sign.hidden = !(need || drop);
+      sign.textContent = need || drop ? (drop ? '−' : '+') : '';
+    }
+  });
+}
+
+$('tagToggle').addEventListener('click', () => {
+  const open = $('tagPanel').hidden;
+  $('tagPanel').hidden = !open;
+  $('tagToggle').setAttribute('aria-expanded', String(open));
+  if (open && !tagView.data) loadTags();
+});
+
+let tagTyping;
+$('tagQ').addEventListener('input', () => {
+  clearTimeout(tagTyping);
+  tagTyping = setTimeout(() => {
+    tagView.q = $('tagQ').value.trim().toLowerCase().replace(/\s+/g, '_');
+    tagView.limit = TAG_PAGE;
+    loadTags();
+  }, 200);
+});
+
+$('tagMore').addEventListener('click', () => {
+  tagView.limit = Math.min(tagView.limit + TAG_PAGE, 500);
+  loadTags();
+});
+
+$('craftOnly').addEventListener('change', () => {
+  filters.craft = $('craftOnly').checked;
+  resetFeed();
+});
+
+$('q').addEventListener('input', () => {
+  clearTimeout(typing);
+  typing = setTimeout(() => {
+    autoSortForQuery();
+    resetFeed();
+  }, 280);
+});
+
+for (const id of ['typeFilter', 'speechFilter', 'collectionFilter', 'creatorFilter', 'savedFrom', 'savedTo']) {
+  $(id).addEventListener('change', () => resetFeed());
+}
+
+$('sort').addEventListener('change', () => {
+  sortTouched = true;
+  autoSort = false;
+  resetFeed();
+});
+
+$('loadMore').addEventListener('click', () => loadPage(false));
+$('newPosts').addEventListener('click', () => {
+  pageCache.clear();
+  resetFeed(true);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshState();
+});
+
+const io = new IntersectionObserver(entries => {
+  if (entries.some(e => e.isIntersecting)) loadPage(false);
+}, {rootMargin: '700px 0px'});
+io.observe($('sentinel'));
+
+function tagChip(type, name, n) {
+  return tagButton(name, type, {
+    count: n,
+    active: isRequired(name),
+    title: 'Filter the library by “' + name + '”' + (n != null ? ' · ' + fmt(n) + ' re-watched posts' : '')
+  });
+}
+
+let p2Latest = '';
+async function refreshPhase2() {
+  if (document.body.classList.contains('modal-open')) return;
+  let d;
+  try {
+    const res = await fetch('/api/phase2', {cache: 'no-cache'});
+    if (!res.ok) return;
+    d = await res.json();
+  } catch (e) { return; }
+  if (!d.exists) return;
+  $('p2').hidden = false;
+  const s = d.states || {}, done = s.done || 0, total = d.total || 0;
+  const left = (s.fetched || 0) + (s.marked || 0) + (s.watch_failed || 0);
+  const eta = d.rate5 > 0 ? Math.round(left / d.rate5) : null;
+  $('p2Fill').style.width = (total ? 100 * done / total : 0) + '%';
+  $('p2Stats').replaceChildren(...[
+    ['Done', fmt(done) + ' of ' + fmt(total)],
+    ['Speed', d.rate5.toFixed(1) + ' / min'],
+    ['Left', fmt(left) + (eta != null ? ' · about ' + (eta >= 60 ? Math.floor(eta / 60) + ' h ' : '') + (eta % 60) + ' min' : '')],
+    ['Failed', fmt(s.watch_failed || 0) + ' (retried) · ' + fmt(s.fetch_failed || 0) + ' unfetchable'],
+    ['By', Object.entries(d.by_model || {}).map(([m, n]) => m.replace('vertex/', '') + ' ' + fmt(n)).join(', ')],
+  ].map(([k, v]) => { const x = el('span'); x.append(el('b', '', k + ': '), document.createTextNode(v)); return x; }));
+
+  const top = $('p2Top');
+  if (!top.matches(':hover') && !top.contains(document.activeElement)) {
+    const blocks = ['technique', 'tool', 'format', 'editing', 'audio', 'tone', 'intent', 'meta', 'subject']
+      .filter(t => (d.top || {})[t]).map(t => {
+        const box = el('div', 'tag-block');
+        const h = el('h3');
+        h.append(el('span', '', t), el('span', 'tag-count', fmt((d.distinct || {})[t]) + ' distinct'));
+        const row = el('div', 'tagrow');
+        (d.top[t] || []).slice(0, 8).forEach(([name, n]) => row.append(tagChip(t, name, n)));
+        box.append(h, row);
+        return box;
+      });
+    top.replaceChildren(...(blocks.length ? blocks : [el('div', 'empty', 'No tags yet')]));
+  }
+
+  const key = (d.latest || []).map(x => x.code).join();
+  const host = $('p2Latest');
+  if (key === p2Latest || host.matches(':hover') || host.contains(document.activeElement)) return;
+  p2Latest = key;
+  host.replaceChildren(...(d.latest || []).slice(0, 6).map(rwCard));
+}
+
+// A re-watched post as a card with a thumbnail; tags filter the library, the button opens the breakdown.
+function rwCard(x) {
+  const item = el('article', 'p2-item rw-card');
+  const open = () => openRewatch(x.code, item);
+
+  const thumb = el('button', 'rw-thumb');
+  thumb.type = 'button';
+  thumb.setAttribute('aria-label', 'Open the breakdown of the post by @' + (x.user || 'unknown'));
+  thumb.onclick = e => { e.stopPropagation(); open(); };
+  const fallback = el('span', 'rw-thumb-fallback');
+  fallback.append(el('span', 'rw-glyph', x.type === 'photo' ? '▧' : '▶'), el('span', 'rw-user', '@' + (x.user || '?')));
+  if (x.code) {
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.alt = '';
+    img.src = '/api/thumb?code=' + encodeURIComponent(x.code);
+    img.addEventListener('error', () => img.remove());
+    thumb.append(fallback, img);
+  } else {
+    thumb.append(fallback);
+  }
+  if (x.type !== 'photo') thumb.append(el('span', 'rw-play', '▶'));
+
+  const main = el('div', 'rw-main');
+  const parts = ['@' + (x.user || '?'), x.type || 'post'];
+  if (x.n_tags != null) parts.push(x.n_tags + ' tags');
+  if (x.beats != null) parts.push(x.beats + ' beats');
+  if (x.steps) parts.push(x.steps + ' steps');
+  if (x.model) parts.push((x.model || '').replace('vertex/', ''));
+  const meta = el('div', 'meta', parts.join(' · '));
+  if ((x.similar || []).length) {
+    const badge = el('span', 'p2-similar', '+' + x.similar.length + ' similar');
+    badge.title = 'Near-identical posts from the same creator: ' + x.similar.join(', ');
+    meta.append(badge);
+  }
+  const openBtn = el('button', 'rw-open', 'Breakdown →');
+  openBtn.type = 'button';
+  openBtn.title = 'Open steps, timeline and every tag';
+  openBtn.onclick = e => { e.stopPropagation(); open(); };
+  meta.append(openBtn);
+  main.append(meta);
+
+  if (x.summary) {
+    const p = el('p', null, x.summary);
+    p.title = x.summary;
+    main.append(p);
+  }
+
+  const entries = [], seen = new Set();
+  const counts = x.tag_counts || {};
+  const add = (type, name) => {
+    name = String(name || '').trim();
+    const key = name.toLowerCase();
+    if (!name || seen.has(key)) return;
+    seen.add(key);
+    entries.push({type, name, count: counts[key] || 0});
+  };
+  if (Array.isArray(x.tags)) x.tags.forEach(n => add('subject', n));
+  else {
+    for (const t of TAG_ORDER) for (const n of (x.tags || {})[t] || []) add(t, n);
+    for (const [t, lst] of Object.entries(x.tags || {})) {
+      if (!TAG_ORDER.includes(t)) (lst || []).forEach(n => add(t, n));
+    }
+  }
+  entries.sort((a, b) => (b.count - a.count) || a.name.localeCompare(b.name));
+  const row = el('div', 'tagrow');
+  entries.slice(0, 6).forEach(e => row.append(tagButton(e.name, e.type, {count: e.count || null})));
+  if (entries.length > 6) {
+    const more = el('button', 'tag tag-more', `+${entries.length - 6} tags`);
+    more.type = 'button';
+    more.title = 'Open the full breakdown to see every tag';
+    more.onclick = e => { e.stopPropagation(); open(); };
+    row.append(more);
+  }
+  if (row.childNodes.length) main.append(row);
+
+  item.append(thumb, main);
+  item.addEventListener('click', e => {
+    if (!e.target.closest('button, a')) open();
+  });
+  return item;
+}
+
+let rwFocus = null, rwToken = 0;
+async function openRewatch(code, trigger) {
+  rwFocus = trigger || null;
+  const token = ++rwToken;
+  const body = $('rwBody');
+  body.replaceChildren(el('p', '', 'Loading…'));
+  $('rwTitle').textContent = 'Breakdown';
+  $('rwMeta').textContent = '';
+  $('rwLink').href = 'https://www.instagram.com/p/' + encodeURIComponent(code) + '/';
+  $('rwModal').hidden = false;
+  document.body.classList.add('modal-open');
+  const main = document.querySelector('main');
+  if (main) main.inert = true;
+  requestAnimationFrame(() => $('rwClose').focus());
+  let d;
+  try {
+    const res = await fetch('/api/rewatch?code=' + encodeURIComponent(code));
+    d = await res.json();
+  } catch (e) { d = null; }
+  if (token !== rwToken) return;
+  if (!d || !d.found) { body.replaceChildren(el('p', '', 'This post has no saved breakdown.')); return; }
+  const j = d.entry || {};
+  $('rwTitle').textContent = '@' + (d.user || 'unknown') + ' · ' + typeLabel(d.type) + (j._kind ? ' · ' + j._kind.replace(/_/g, ' ') : '');
+  $('rwMeta').textContent = [d.duration ? fmtDur(d.duration) : '', (d.model || '').replace('vertex/', ''), d.at ? fmtDateTime(d.at) : '']
+    .filter(Boolean).join(' · ');
+  if (d.url) $('rwLink').href = d.url;
+  const out = [];
+  const section = (title, node) => { out.push(el('h4', '', title), node); };
+  if (j.summary) out.push(el('p', '', j.summary));
+  if (j.point) { const p = el('p'); p.append(el('b', '', 'Point: '), document.createTextNode(j.point)); out.push(p); }
+  if ((j.steps || []).length) {
+    const ol = el('ol');
+    j.steps.forEach(s => ol.append(el('li', '', s)));
+    section('Steps (' + j.steps.length + ')', ol);
+  }
+  if ((j.timeline || []).length) {
+    const table = el('table', 'rw-tl');
+    const head = el('tr');
+    ['Time', 'On screen', 'Audio / speech', 'On-screen text', 'Edit'].forEach(h => head.append(el('th', '', h)));
+    table.append(head);
+    j.timeline.forEach(b => {
+      const tr = el('tr');
+      [b.t, b.visual, b.audio, b.text, b.edit].forEach(v => tr.append(el('td', '', v || '')));
+      table.append(tr);
+    });
+    const wrap = el('div', 'rw-tablewrap');
+    wrap.append(table);
+    section('Timeline (' + j.timeline.length + ' beats)', wrap);
+  }
+  if ((j.insights || []).length) {
+    const ul = el('ul');
+    j.insights.forEach(i => ul.append(el('li', '', (i.claim || i) + (i.basis ? ' (' + i.basis + ')' : ''))));
+    section('Insights', ul);
+  }
+  if ((j.tools || []).length) {
+    const row = el('div', 'tagrow');
+    j.tools.forEach(t => row.append(tagButton(t, 'tool')));
+    section('Tools', row);
+  }
+  const tagBox = el('div');
+  tagBox.append(el('p', 'rw-hint', 'Click any tag to filter the library.'));
+  const tagCounts = d.tag_counts || {};
+  for (const [t, lst] of Object.entries(j.tags || {})) {
+    if (!(lst || []).length) continue;
+    const row = el('div', 'tagrow');
+    row.append(el('b', '', t + ': '));
+    const names = (lst || []).map(x => x && x.tag ? x.tag : String(x)).filter(Boolean);
+    names.sort((a, b) => (tagCounts[b.toLowerCase()] || 0) - (tagCounts[a.toLowerCase()] || 0) ||
+                         a.localeCompare(b));
+    names.forEach(name => row.append(tagChip(t, name, tagCounts[name.toLowerCase()] || null)));
+    tagBox.append(row);
+  }
+  section('Tags', tagBox);
+  for (const [label, text] of [['Transcript (speech-to-text)', d.transcript], ['Caption', d.caption]]) {
+    if (!text) continue;
+    const det = el('details');
+    det.append(el('summary', '', label), el('pre', '', text));
+    out.push(det);
+  }
+  body.replaceChildren(...out);
+  body.scrollTop = 0;
+}
+
+function closeRewatch() {
+  if ($('rwModal').hidden) return;
+  rwToken++;
+  $('rwModal').hidden = true;
+  document.body.classList.remove('modal-open');
+  const main = document.querySelector('main');
+  if (main) main.inert = false;
+  if (rwFocus && document.contains(rwFocus)) rwFocus.focus();
+  rwFocus = null;
+}
+$('rwClose').addEventListener('click', closeRewatch);
+$('rwModal').addEventListener('click', e => { if (e.target === $('rwModal')) closeRewatch(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRewatch(); });
+
+let p2Timer = null, p2Seq = 0;
+function runP2Search() {
+  clearTimeout(p2Timer);
+  p2Timer = setTimeout(async () => {
+    const q = $('p2Q').value.trim();
+    const seq = ++p2Seq;
+    if (!q) {
+      $('p2Results').replaceChildren();
+      $('p2Cov').hidden = true;
+      $('p2Count').textContent = 'Click any tag to filter the library · click any post for its full breakdown.';
+      return;
+    }
+    // The shared search core (/api/v1/search): words, tags and meaning, plus a verdict that tells a bad search from
+    // a topic nothing saved covers. A server that predates it (404) falls back to the old word search.
+    let d, cov = null;
+    try {
+      const r = await fetch('/api/v1/search?query=' + encodeURIComponent(JSON.stringify(q)) + '&detail=cards&limit=40' +
+                            ($('craftOnly').checked ? '&craft_only=true' : ''));
+      if (r.ok) {
+        const v = await r.json();
+        cov = v.server.coverage || null;
+        d = {
+          total: v.server.total, grouped: 0, core: true,
+          results: v.results.map(x => ({
+            code: x.id.replace(/^reel:/, ''), user: x.creator, type: x.kind, summary: (x.post_data || {}).summary,
+            steps: x.counts.steps, beats: x.counts.beats, tags: x.tags,
+            similar: (x.near_duplicates || []).map(i => i.replace(/^reel:/, ''))
+          }))
+        };
+      } else {
+        d = await (await fetch('/api/rewatch_search?q=' + encodeURIComponent(q) + ($('craftOnly').checked ? '&work=1' : ''))).json();
+      }
+    } catch (e) { return; }
+    if (seq !== p2Seq) return;
+    $('p2Count').textContent = fmt(d.total) + ' match' + (d.total === 1 ? '' : 'es') +
+      (d.grouped ? ' (' + fmt(d.grouped) + ' near-duplicates grouped)' : '') +
+      (d.total > d.results.length ? ', showing the best ' + d.results.length : '');
+    const covEl = $('p2Cov');
+    if (cov) {
+      const label = {found: 'Found.', related_only: 'Related posts only.', probably_not_saved: 'Probably not saved.'}[cov.verdict] || '';
+      const counts = Object.entries(cov.items_with_each_word || {}).map(([w, n]) => w + ' ' + n).join(' · ');
+      // below the notice the list is only the nearest posts by meaning, so do not call them matches
+      if (cov.verdict === 'probably_not_saved') $('p2Count').textContent = 'Nothing close is saved. Nearest posts by meaning, not matches:';
+      else if (cov.verdict === 'related_only') $('p2Count').textContent = 'No post has all your words. Nearest posts by meaning:';
+      covEl.className = 'p2-cov ' + cov.verdict;
+      covEl.replaceChildren(document.createTextNode(label + ' ' + cov.why), el('small', null, 'Posts mentioning each word: ' + counts));
+      covEl.hidden = false;
+    } else {
+      covEl.hidden = true;
+    }
+    $('p2Results').replaceChildren(...d.results.map(rwCard));
+  }, 300);
+}
+$('p2Q').addEventListener('input', runP2Search);
+$('craftOnly').addEventListener('change', runP2Search);
+
+async function boot() {
+  await refreshState();
+  ready = true;
+  resetFeed();
+  refreshPhase2();
+  setInterval(refreshState, 4000);
+  setInterval(refreshPhase2, 5000);
+}
+boot();
+// one-line status summary, kept in step with the hidden tiles
+(function () {
+  const line = () => { const d = $('done').textContent, t = $('target').textContent;
+    $('statusLine').textContent = 'Library: ' + d + ' of ' + t + ' posts analysed · click for harvest details'; };
+  new MutationObserver(line).observe(document.querySelector('.tiles'), {subtree: true, childList: true, characterData: true});
+  line();
+})();
+// creator picker: every creator in the library with how many posts, most saved first
+fetch('/api/creators').then(r => r.json()).then(list => {
+  $('creatorList').replaceChildren(...list.map(c => { const o = document.createElement('option'); o.value = '@' + c.name; o.label = c.n + ' posts'; return o; }));
+}).catch(() => {});
+</script>
+</body>
+</html>

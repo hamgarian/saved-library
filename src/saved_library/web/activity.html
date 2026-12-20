@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent activity</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #fdf6e3; --white: #fffdf7; --ink: #111111; --muted: #6b6455;
+    --yellow: #ffd93d; --pink: #ff8fb1; --blue: #7cb8ff; --green: #8ee6a1; --purple: #c9a7ff; --red: #ff5c5c;
+    --font-display: "Archivo Black", "Arial Black", Impact, "Segoe UI Black", sans-serif;
+    --font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.45 var(--font-body); }
+  main { max-width: 980px; margin: 0 auto; padding: 22px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; margin-bottom: 16px; }
+  h1 { margin: 0; font: 900 26px/1.1 var(--font-display); letter-spacing: -.5px; }
+  header a { color: var(--ink); font: 700 12px/1 var(--font-mono); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .bar button { font: 700 12px/1 var(--font-mono); padding: 7px 10px; border: 2px solid var(--ink); border-radius: 6px;
+                background: var(--white); color: var(--ink); cursor: pointer; }
+  .bar button[aria-pressed="true"] { background: var(--yellow); box-shadow: 3px 3px 0 var(--ink); }
+  .bar button:focus-visible, .undo:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .count { margin-left: auto; align-self: center; color: var(--muted); font: 700 11px/1 var(--font-mono); }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 12px; background: var(--white);
+       border: 2px solid var(--ink); border-radius: 8px; }
+  li.undone { opacity: .55; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 600 11.5px/1.3 var(--font-mono); color: var(--muted); }
+  .chip { padding: 2px 6px; border: 1.5px solid var(--ink); border-radius: 4px; color: var(--ink); font-weight: 700; }
+  .w-note { background: var(--green); } .w-tag_change { background: var(--blue); }
+  .w-vocab_change { background: var(--purple); } .w-verdict { background: var(--pink); } .w-task { background: var(--yellow); }
+  .meta a { color: var(--ink); font-weight: 700; }
+  .text { grid-column: 1; margin: 2px 0 0; overflow-wrap: anywhere; }
+  .undo { grid-column: 2; grid-row: 1 / span 2; align-self: center; font: 700 12px/1 var(--font-mono); padding: 7px 10px;
+          border: 2px solid var(--ink); border-radius: 6px; background: var(--yellow); color: var(--ink); cursor: pointer; }
+  .undo:disabled { background: var(--white); color: var(--muted); cursor: default; }
+  .empty, .err { padding: 18px; border: 2px dashed var(--ink); border-radius: 8px; color: var(--muted); }
+  .err { color: var(--ink); background: #ffe0e0; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark; --paper: #17161a; --white: #222027; --ink: #f3efe4; --muted: #a49d8f;
+    }
+    :root:not([data-theme="light"]) .chip, :root:not([data-theme="light"]) .undo:not(:disabled),
+    :root:not([data-theme="light"]) .bar button[aria-pressed="true"] { color: #111; }
+  }
+  :root[data-theme="dark"] { color-scheme: dark; --paper: #17161a; --white: #222027; --ink: #f3efe4; --muted: #a49d8f; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Agent activity</h1>
+    <a href="/">back to the dashboard</a>
+  </header>
+  <div class="bar" role="group" aria-label="Show">
+    <button data-what="" aria-pressed="true">All</button>
+    <button data-what="note" aria-pressed="false">Notes</button>
+    <button data-what="tag_change" aria-pressed="false">Tag fixes</button>
+    <button data-what="vocab_change" aria-pressed="false">Vocabulary</button>
+    <button data-what="verdict" aria-pressed="false">Verdicts</button>
+    <button data-what="task" aria-pressed="false">Tasks</button>
+    <span class="count" id="count"></span>
+  </div>
+  <ol id="list" aria-live="polite"><li class="empty">Loading… (the first load after a server start takes a few seconds)</li></ol>
+</main>
+<script>
+const LABEL = { note: "note", tag_change: "tag fix", vocab_change: "vocabulary", verdict: "verdict", task: "task" };
+let rows = [], what = "";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const when = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString(); };
+const itemLink = id => id ? `<a href="https://www.instagram.com/p/${encodeURIComponent(id.split(":")[1] || "")}/" target="_blank" rel="noopener">${esc(id)}</a>` : "";
+
+function render() {
+  const shown = rows.filter(r => !what || r.what === what);
+  document.getElementById("count").textContent = shown.length + " shown";
+  const list = document.getElementById("list");
+  if (!shown.length) { list.innerHTML = '<li class="empty">Nothing yet. Agents write here through the saved-library tools.</li>'; return; }
+  list.innerHTML = shown.map(r => {
+    const undoable = r.change_id;
+    const items = (r.items || []).map(itemLink).join(", ");
+    return `<li class="${r.undone_at ? "undone" : ""}">
+      <div class="meta"><span class="chip w-${esc(r.what)}">${esc(LABEL[r.what] || r.what)}${r.kind ? " · " + esc(r.kind) : ""}</span>
+        ${itemLink(r.item_id)} ${items} <span>${esc(r.agent)}</span> <span>${esc(when(r.at))}</span>
+        ${r.undone_at ? "<span>undone " + esc(when(r.undone_at)) + "</span>" : ""}</div>
+      <p class="text">${esc(r.text)}${r.reason ? " — <i>" + esc(r.reason) + "</i>" : ""}${r.lesson ? "<br>Lesson: " + esc(r.lesson) : ""}</p>
+      ${undoable ? `<button class="undo" data-id="${esc(r.change_id)}" ${r.undone_at ? "disabled" : ""}>${r.undone_at ? "Undone" : "Undo"}</button>` : ""}
+    </li>`;
+  }).join("");
+}
+
+async function load() {
+  try {
+    const res = await fetch("/api/v1/notes?limit=200");
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error || res.status);
+    rows = out.server.activity;
+    render();
+  } catch (e) {
+    document.getElementById("list").innerHTML = `<li class="err">Could not load activity: ${esc(e.message)}</li>`;
+  }
+}
+
+document.querySelector(".bar").addEventListener("click", e => {
+  const b = e.target.closest("button[data-what]");
+  if (!b) return;
+  what = b.dataset.what;
+  document.querySelectorAll(".bar button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+});
+
+document.getElementById("list").addEventListener("click", async e => {
+  const b = e.target.closest(".undo");
+  if (!b || b.disabled) return;
+  b.disabled = true; b.textContent = "Undoing…";
+  try {
+    const res = await fetch("/api/v1/undo", { method: "POST", headers: { "Content-Type": "application/json" },
+                                              body: JSON.stringify({ change_id: b.dataset.id }) });
+    const out = await res.json();
+    if (!res.ok || out.server?.error) throw new Error(out.error || out.server.error);
+  } catch (err) {
+    b.disabled = false; b.textContent = "Undo";
+    alert("Undo failed: " + err.message);
+    return;
+  }
+  load();
+});
+
+load();
+</script>
+</body>
+</html>

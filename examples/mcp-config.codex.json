@@ -1,0 +1,4 @@
+{
+  "comment": "Add this table to your Codex config.toml",
+  "toml_example": "[mcp_servers.saved-library]\ncommand = \"saved-library-mcp\"\n[mcp_servers.saved-library.env]\nSAVED_LIBRARY_DB = \"/absolute/path/to/your/data/library.db\""
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "gf1",
+    "area": "game feel",
+    "q": "What hit-stop duration and camera shake decay are recommended for melee combat?",
+    "ids": ["DEMO0001"],
+    "min_ids": 1,
+    "all": [["50", "hit-stop", "hit_stop"], ["120"]]
+  },
+  {
+    "id": "md1",
+    "area": "motion design",
+    "q": "What speed graph handle values are recommended for snappy kinetic typography?",
+    "ids": ["DEMO0003"],
+    "min_ids": 1,
+    "all": [["15", "85"]]
+  },
+  {
+    "id": "id1",
+    "area": "multilingual",
+    "q": "How does the Indonesian video explain making a smooth match cut?",
+    "ids": ["DEMO0005"],
+    "min_ids": 1,
+    "all": [["50%", "crosshair", "center"]]
+  },
+  {
+    "id": "sec1",
+    "area": "mcp",
+    "q": "How should an MCP server separate trusted metadata from untrusted post content?",
+    "ids": ["DEMO0011"],
+    "min_ids": 1,
+    "all": [["server"], ["post_data"], ["fence"]]
+  }
+]

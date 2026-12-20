@@ -1,0 +1,75 @@
+# Personal library data, databases, media, and secrets
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.token
+*.bin
+.env
+.env.local
+.env.*.local
+
+# Generated browser scripts with live tokens or personal skip lists
+browser/saved-library.installed.user.js
+browser/sync-run.js
+tab/saved-library.installed.user.js
+tab/sync-run.js
+
+# Local media downloads and caches
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+cache/
+media/
+thumbs/
+
+# Model dumps, chat exports, and pilot/eval outputs (may quote third-party posts)
+qwen*_pilot*.json
+qwen_asr_cache.json
+qwen_hear_cache.json
+qwen_example.md
+chat-export-*.md
+eval/results*.json
+eval/*.log
+eval/self_ab_*.json
+eval/self_ab_report.html
+eval/taste/
+pilot/
+sense/rating_set/
+sense/runs/
+sense/tastebook_picked.md
+sense/tastebook_reels.json
+sense/tastebook_features.json
+sense/tastebook_rules.json
+TASTEBOOK.md
+
+# Local private deny-list for privacy_audit.py
+.privacy-denylist.txt
+
+# Python & tooling
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

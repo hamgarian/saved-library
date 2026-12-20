@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate clips</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #fdf6e3; --white: #fffdf7; --ink: #111111; --muted: #6b6455;
+    --yellow: #ffd93d; --pink: #ff8fb1; --blue: #7cb8ff; --green: #8ee6a1; --red: #ff5c5c;
+    --font-display: "Archivo Black", "Arial Black", Impact, "Segoe UI Black", sans-serif;
+    --font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { color-scheme: dark; --paper: #17161a; --white: #222027; --ink: #f3efe4; --muted: #a49d8f; }
+  }
+  :root[data-theme="dark"] { color-scheme: dark; --paper: #17161a; --white: #222027; --ink: #f3efe4; --muted: #a49d8f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.45 var(--font-body); }
+  main { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 12px; }
+  h1 { margin: 0; font: 900 24px/1.1 var(--font-display); }
+  .progress { font: 700 12px/1 var(--font-mono); color: var(--muted); }
+  .intro { margin: 0 0 14px; max-width: 70ch; color: var(--muted); }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .stage { grid-template-columns: 1fr; } }
+  video { width: 100%; max-height: 70vh; background: #000; border: 2px solid var(--ink); border-radius: 8px; }
+  .panel { display: grid; gap: 10px; padding: 12px; background: var(--white); border: 2px solid var(--ink); border-radius: 8px; }
+  .name { font: 900 18px/1 var(--font-mono); }
+  .row { display: flex; gap: 8px; }
+  button { font: 700 13px/1 var(--font-mono); padding: 10px 12px; border: 2px solid var(--ink); border-radius: 6px;
+           background: var(--white); color: var(--ink); cursor: pointer; flex: 1; }
+  button:focus-visible, textarea:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  button.good[aria-pressed="true"] { background: var(--green); color: #111; box-shadow: 3px 3px 0 var(--ink); }
+  button.bad[aria-pressed="true"] { background: var(--red); color: #111; box-shadow: 3px 3px 0 var(--ink); }
+  textarea { width: 100%; min-height: 90px; padding: 8px; font: 14px/1.4 var(--font-body); border: 2px solid var(--ink);
+             border-radius: 6px; background: var(--paper); color: var(--ink); resize: vertical; }
+  .hint { font: 600 11px/1.4 var(--font-mono); color: var(--muted); }
+  .status { min-height: 1.4em; font: 700 12px/1.4 var(--font-mono); }
+  .dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 14px; }
+  .dot { width: 30px; height: 26px; padding: 0; flex: none; font-size: 10px; }
+  .dot.r-good { background: var(--green); color: #111; } .dot.r-bad { background: var(--red); color: #111; }
+  .dot[aria-current="true"] { box-shadow: 0 0 0 3px var(--yellow); }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Rate clips</h1><span class="progress" id="progress"></span></header>
+  <p class="intro">Is this up to your standard? Judge it the way you judged the Persona menu. Some clips are my work,
+    some are deliberately broken and some are posts you saved. The names don't say which. A few words on why helps the
+    judge learn your taste.</p>
+  <div class="stage">
+    <video id="video" controls loop playsinline></video>
+    <div class="panel">
+      <div class="name" id="name">…</div>
+      <div class="row">
+        <button class="good" id="good" aria-pressed="false">Good (G)</button>
+        <button class="bad" id="bad" aria-pressed="false">Bad (B)</button>
+      </div>
+      <label for="note" class="hint">Why? (optional)</label>
+      <textarea id="note" placeholder="e.g. colours muddy, text tilt feels random, sound late"></textarea>
+      <div class="row"><button id="prev">← Prev</button><button id="next">Next →</button></div>
+      <div class="status" id="status" role="status"></div>
+      <div class="hint">Keys: G good, B bad, ← → move (outside the note box). Ratings save as you click.</div>
+    </div>
+  </div>
+  <nav class="dots" id="dots" aria-label="Clips"></nav>
+</main>
+<script>
+let clips = [], ratings = {}, i = 0;
+const $ = id => document.getElementById(id);
+
+function show(n) {
+  if (!clips.length) return;
+  i = (n + clips.length) % clips.length;
+  const c = clips[i], r = ratings[c] || {};
+  $("video").src = "/api/rate/clip?name=" + encodeURIComponent(c);
+  $("video").play().catch(() => {});
+  $("name").textContent = c.replace(".mp4", "");
+  $("note").value = r.note || "";
+  $("good").setAttribute("aria-pressed", String(r.rating === "good"));
+  $("bad").setAttribute("aria-pressed", String(r.rating === "bad"));
+  $("status").textContent = "";
+  dots();
+}
+
+function dots() {
+  const done = clips.filter(c => ratings[c]).length;
+  $("progress").textContent = done + " of " + clips.length + " rated";
+  $("dots").innerHTML = clips.map((c, k) =>
+    `<button class="dot ${ratings[c] ? "r-" + ratings[c].rating : ""}" data-k="${k}" ${k === i ? 'aria-current="true"' : ""}
+      aria-label="${c}${ratings[c] ? ", rated " + ratings[c].rating : ""}">${k + 1}</button>`).join("");
+}
+
+async function save(rating) {
+  const c = clips[i], note = $("note").value;
+  $("status").textContent = "Saving…";
+  try {
+    const res = await fetch("/api/rate", { method: "POST", headers: { "Content-Type": "application/json" },
+                                           body: JSON.stringify({ clip: c, rating, note }) });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error || res.status);
+    ratings[c] = { rating, note };
+    $("status").textContent = "Saved " + rating;
+    $("good").setAttribute("aria-pressed", String(rating === "good"));
+    $("bad").setAttribute("aria-pressed", String(rating === "bad"));
+    dots();
+  } catch (e) {
+    $("status").textContent = "Not saved: " + e.message;
+  }
+}
+
+$("good").onclick = () => save("good");
+$("bad").onclick = () => save("bad");
+$("prev").onclick = () => show(i - 1);
+$("next").onclick = () => show(i + 1);
+$("note").addEventListener("change", () => { const r = ratings[clips[i]]; if (r) save(r.rating); });
+$("dots").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) show(+b.dataset.k); });
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA") return;
+  if (e.key === "g" || e.key === "G") save("good");
+  else if (e.key === "b" || e.key === "B") save("bad");
+  else if (e.key === "ArrowRight") show(i + 1);
+  else if (e.key === "ArrowLeft") show(i - 1);
+});
+
+(async () => {
+  try {
+    const out = await (await fetch("/api/rate/list")).json();
+    clips = out.clips; ratings = out.ratings;
+    if (!clips.length) { $("name").textContent = "No clips: run py -3.13 -m sense.rating_set"; return; }
+    const first = clips.findIndex(c => !ratings[c]);
+    show(first < 0 ? 0 : first);
+  } catch (e) {
+    $("name").textContent = "Could not load clips: " + e.message;
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "saved-library",
+  "transport": "stdio",
+  "command": "saved-library-mcp",
+  "args": [],
+  "env": {
+    "SAVED_LIBRARY_DB": "/absolute/path/to/your/data/library.db",
+    "SAVED_LIBRARY_PROVIDER": "openai_compat"
+  }
+}

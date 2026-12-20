@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "saved-library"
+version = "0.1.0"
+description = "Local-first, searchable video & saved-post knowledge base with an MCP server, hybrid FTS5 + semantic search, web dashboard, pluggable video/audio analyzers (API, Vertex, Modal GPU, native video/audio agent CLIs), and a portable Agent Skill."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Hamgarian"}]
+requires-python = ">=3.11"
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "agent-skill",
+    "video-knowledge-base",
+    "sqlite-fts5",
+    "semantic-search",
+    "instagram-saved",
+    "multimodal",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Database",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+mcp = [
+    "mcp>=2.0.0",
+]
+semantic = [
+    "fastembed>=0.7.0",
+    "numpy>=1.26.0",
+]
+modal = [
+    "modal>=1.0.0",
+]
+sense = [
+    "numpy>=1.26.0",
+    "opencv-python>=4.9.0",
+    "pillow>=10.0.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+all = [
+    "saved-library[mcp,semantic,sense,dev]",
+]
+
+[project.scripts]
+saved-library = "saved_library.lib:main"
+saved-library-mcp = "saved_library.library_mcp:main"
+saved-library-tags = "saved_library.tags:main"
+saved-library-demo = "saved_library.demo:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+saved_library = ["web/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
