@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="saved-library logo">
+  <!-- Hard offset Neo-Brutalist card shadow -->
+  <rect x="20" y="18" width="88" height="96" rx="14" fill="#111111"/>
+  <!-- Main warm cream bookmark/reel frame -->
+  <rect x="14" y="12" width="88" height="96" rx="14" fill="#fdf6e3" stroke="#111111" stroke-width="6"/>
+  <!-- Top yellow header bar -->
+  <path d="M17 26a11 11 0 0 1 11-11h60a11 11 0 0 1 11 11v14H17z" fill="#ffd93d" stroke="#111111" stroke-width="0"/>
+  <line x1="14" y1="40" x2="102" y2="40" stroke="#111111" stroke-width="6"/>
+  <!-- Film perforation dots -->
+  <circle cx="30" cy="27" r="4.5" fill="#111111"/>
+  <circle cx="46" cy="27" r="4.5" fill="#111111"/>
+  <rect x="66" y="22.5" width="22" height="9" rx="4.5" fill="#7cb8ff" stroke="#111111" stroke-width="3.5"/>
+  <!-- Bookmark notch + play triangle -->
+  <path d="M36 52h44a4 4 0 0 1 4 4v38l-26-14-26 14V56a4 4 0 0 1 4-4z" fill="#7cb8ff" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="52,61 52,77 67,69" fill="#ffd93d" stroke="#111111" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Accent pink dot badge -->
+  <circle cx="98" cy="96" r="14" fill="#ff8fb1" stroke="#111111" stroke-width="5"/>
+  <line x1="92" y1="96" x2="104" y2="96" stroke="#111111" stroke-width="4" stroke-linecap="round"/>
+  <line x1="98" y1="90" x2="98" y2="102" stroke="#111111" stroke-width="4" stroke-linecap="round"/>
+</svg>

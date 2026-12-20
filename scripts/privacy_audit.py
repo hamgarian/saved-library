@@ -94,7 +94,12 @@ def scan_repo(root: pathlib.Path = ROOT, denylist: list[str] | None = None) -> l
             findings.append(f"{rel.as_posix()}: [forbidden_filename]")
             continue
         if p.suffix.lower() in FORBIDDEN_EXTS:
+            # Explicit allowlist for the synthetic public demo video only
+            if rel.as_posix() == "assets/demo.mp4":
+                continue
             findings.append(f"{rel.as_posix()}: [forbidden_extension] {p.suffix}")
+            continue
+        if rel.parts[:1] == ("assets",) and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".webp"}:
             continue
         if p.stat().st_size > 2_000_000:
             continue

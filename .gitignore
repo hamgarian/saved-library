@@ -19,6 +19,7 @@ tab/sync-run.js
 
 # Local media downloads and caches
 *.mp4
+!assets/demo.mp4
 *.mov
 *.mkv
 *.webm

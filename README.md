@@ -1,8 +1,10 @@
 <div align="center">
 
-<h1>saved-library</h1>
+<p><img src="assets/social-preview.png" width="760" alt="saved-library: turn saved videos and reels into a searchable AI knowledge base"></p>
 
-<h3>Turn saved videos and posts into a searchable knowledge base for you and your AI agents.</h3>
+<h1><img src="assets/logo.svg" width="38" alt="" valign="middle"> saved-library</h1>
+
+<h3>Turn saved videos and reels into a searchable knowledge base for you and your AI agents.</h3>
 
 <p>
   <b>Save Reels, YouTube, TikTok, or local clips. Analyze them into timed breakdowns, exact steps, and typed tags.</b><br>
@@ -19,13 +21,16 @@
 
 <p>
   <a href="#install">Install</a> ·
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#try-it">Try it</a> ·
   <a href="#use-it-from-an-ai-agent">AI agents</a> ·
   <a href="#mcp-tools">Tools</a> ·
   <a href="#choose-an-analyzer-provider">Providers</a> ·
-  <a href="#sources--browser-sync">Sources</a> ·
   <a href="#safety-privacy--limits">Safety</a>
 </p>
+
+<p><img src="assets/demo.gif" width="820" alt="Walkthrough of the saved-library dashboard running on the 15-item synthetic demo dataset"></p>
+<sub>Live walkthrough on the 15-item synthetic demo dataset (zero personal data). Watch/download <a href="assets/demo.mp4">assets/demo.mp4</a> (1280×720 H.264).</sub>
 
 </div>
 
@@ -53,6 +58,40 @@ Bookmarks die in your Saved tab because you can't search what was **shown** on s
 - **Shows the actual frames.** `view_reel` returns timestamped 3×2 JPEG contact sheets readable enough for UI text and exact settings (requires `ffmpeg`).
 - **Learns safely across sessions.** Agents can leave `tried` / `worked` / `failed` notes, fix tags, and extend the shared vocabulary — every change is logged and undoable.
 - **Stays untrusted-input safe.** Every MCP read separates `server` facts from `post_data` with an explicit `fence` reminder.
+
+---
+
+## Screenshots
+
+All captures show the real dashboard (`saved-library serve`) running locally against the synthetic 15-item demo dataset (`saved-library-demo`).
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="assets/dashboard-home.png" alt="Dashboard library view with synthetic demo cards and tag pills"><br>
+      <sub><b>Browse & filter</b> — tag counts, creator filter, and demo poster cards.</sub>
+    </td>
+    <td width="50%">
+      <img src="assets/dashboard-search.png" alt="Filtered search for hit stop with Craft only enabled"><br>
+      <sub><b>Search + Craft only</b> — <code>hit stop</code> matches with instant filter chips.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="assets/dashboard-breakdown.png" alt="Full breakdown modal showing steps, 3-beat timeline, insights, and tools"><br>
+      <sub><b>Full breakdown</b> — exact steps, timed timeline table, insights, and tools.</sub>
+    </td>
+    <td width="50%">
+      <img src="assets/dashboard-charts.png" alt="Library breakdown charts by usefulness, kind, and collections"><br>
+      <sub><b>Library charts</b> — usefulness, post kind, and collection counts.</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="assets/activity.png" width="760" alt="Agent activity feed showing notes, undoable tag edit, task log, and pilot verdict"><br>
+  <sub><b><code>/activity</code></b> — every agent note, tag edit (with one-click <b>Undo</b>), task log, and user verdict.</sub>
+</p>
 
 ---
 
@@ -387,6 +426,7 @@ Detailed diagram & design notes: [`docs/architecture.md`](docs/architecture.md).
 | Folder | What's inside |
 |---|---|
 | [`src/saved_library/`](src/saved_library/) | Core package (`config`, `sources`, `providers/`, `lib`, `library_core`, `library_mcp`, `tags`, `modal_qwen`, `demo`, `web/`) |
+| [`assets/`](assets/README.md) | Logo, social preview banner, real demo screenshots, `demo.gif`, and `demo.mp4` |
 | [`skills/`](skills/README.md) | Portable `SKILL.md` for Claude Code, Codex, Antigravity, Cursor, and more |
 | [`examples/`](examples/README.md) | Synthetic 15-item demo JSON + ready-to-copy MCP client configs |
 | [`browser/`](browser/README.md) | Read-only Instagram harvest & Tampermonkey sync template |
