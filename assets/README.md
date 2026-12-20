@@ -1,17 +1,21 @@
 # Assets
 
-Visual assets for the README and GitHub social preview. **Every screenshot, frame, GIF, and video is captured exclusively from the synthetic 15-item demo dataset (`saved-library-demo`) with synthetic poster thumbnails — zero personal posts, handles, or private media.**
+Visual assets for the README and GitHub social preview.
+
+- **Synthetic demo captures** (`dashboard-*.png`, `activity.png`, `social-preview.png`) come exclusively from the 15-item synthetic demo dataset (`saved-library-demo`) with synthetic poster thumbnails.
+- **Real craft showcase** (`real-showcase.png`, `demo.gif`, `demo.mp4`) shows only 6 curated public game-dev / VFX / shader reels (`@vasilev.yegor`, `@porsukgames`, `@click.game.hub`, `@patch_gg`, `@jesslwiseman`) alongside aggregate DB counts (`2,377` posts, `1,114` craft, `1,976` creators, `9` tag types) — zero personal notes, collections, save dates, verdicts, or private posts.
 
 | File | Description |
 |---|---|
 | `logo.svg` | Vector emblem matching the dashboard's Neo-Brutalist palette |
 | `social-preview.png` | `1280×640` GitHub social preview / Open Graph card |
-| `demo.gif` | `960×540` looping animated walkthrough (inline in `README.md`) |
-| `demo.mp4` | `1280×720` H.264 companion demo video (`+faststart`) |
-| `dashboard-home.png` | Live dashboard browse & filter view |
-| `dashboard-search.png` | Live `hit stop` search with `Craft only` enabled |
-| `dashboard-breakdown.png` | Opened breakdown modal (`DEMO0001`: steps, timeline, insights, tools) |
-| `dashboard-charts.png` | Library charts (`useful_for`, `kind`, collections) |
-| `activity.png` | Live `/activity` feed showing notes, tag edit with `Undo`, task log, and verdict |
+| `real-showcase.png` | `1440×880` showcase grid of 6 public craft reels extracted from a real 2,377-post DB |
+| `demo.gif` | `680×383` looping preview of the 24s AI-answer walkthrough (inline in `README.md`) |
+| `demo.mp4` | `1280×720` H.264 30fps walkthrough (`+faststart`) with 2.5D camera motion, temporal motion blur, and stereo procedural SFX |
+| `dashboard-home.png` | Live dashboard browse & filter view (synthetic demo) |
+| `dashboard-search.png` | Live `hit stop` search with `Craft only` enabled (synthetic demo) |
+| `dashboard-breakdown.png` | Opened breakdown modal (`DEMO0001`: steps, timeline, insights, tools; synthetic demo) |
+| `dashboard-charts.png` | Library charts (`useful_for`, `kind`, collections; synthetic demo) |
+| `activity.png` | Live `/activity` feed showing notes, tag edit with `Undo`, task log, and verdict (synthetic demo) |
 
 > Set `social-preview.png` as the repository's Social Preview image under **GitHub Settings → General → Social preview**.

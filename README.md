@@ -20,6 +20,7 @@
 </p>
 
 <p>
+  <a href="#real-showcase">Real showcase</a> ·
   <a href="#install">Install</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#try-it">Try it</a> ·
@@ -29,8 +30,8 @@
   <a href="#safety-privacy--limits">Safety</a>
 </p>
 
-<p><img src="assets/demo.gif" width="820" alt="Walkthrough of the saved-library dashboard running on the 15-item synthetic demo dataset"></p>
-<sub>Live walkthrough on the 15-item synthetic demo dataset (zero personal data). Watch/download <a href="assets/demo.mp4">assets/demo.mp4</a> (1280×720 H.264).</sub>
+<p><img src="assets/demo.gif" width="820" alt="Cinematic walkthrough showing how an AI agent queries saved-library-mcp against a real 2,377-post DB and answers with exact cited timings"></p>
+<sub>24s cinematic AI-answer walkthrough (smooth 2.5D camera, temporal motion blur, real public craft reels, zero personal data). Download/watch <a href="assets/demo.mp4">assets/demo.mp4</a> (1280×720 H.264 + stereo SFX).</sub>
 
 </div>
 
@@ -58,6 +59,45 @@ Bookmarks die in your Saved tab because you can't search what was **shown** on s
 - **Shows the actual frames.** `view_reel` returns timestamped 3×2 JPEG contact sheets readable enough for UI text and exact settings (requires `ffmpeg`).
 - **Learns safely across sessions.** Agents can leave `tried` / `worked` / `failed` notes, fix tags, and extend the shared vocabulary — every change is logged and undoable.
 - **Stays untrusted-input safe.** Every MCP read separates `server` facts from `post_data` with an explicit `fence` reminder.
+
+---
+
+## Real showcase
+
+Captured from a real local library (**2,377 saved posts · 1,114 craft · 1,976 creators · 9 tag types**). Only 6 public game-dev / VFX / shader craft reels are shown below — **no personal notes, collections, save dates, verdicts, or private posts are included anywhere in this repository.**
+
+<p align="center">
+  <img src="assets/real-showcase.png" width="880" alt="Six curated public craft reels extracted from a real 2,377-post saved-library database">
+</p>
+
+**Prompt asked to a connected agent:**
+
+> How do I make melee hits feel punchy? Pull exact timings from my saved reels.
+
+**What the agent actually calls (`saved-library-mcp`):**
+
+```text
+1. library_overview()
+   -> 2,377 items · 1,114 craft · 1,976 creators · 9 tag types
+
+2. technique_material("melee hit", craft_only=True)
+   -> server.coverage: "found" · 4 craft reels (@vasilev.yegor, @porsukgames, @click.game.hub)
+
+3. get_item("reel:DejijtPzhYJ", ["steps", "timeline"])
+   -> 6 steps · 17 beats · exact cue: 3–5 frames hitstop (post_data fenced)
+```
+
+**Synthesized answer (every claim cites a real saved reel):**
+
+1. **Hit-flash + squash on contact** — blink the target pure white for a few frames and squash horizontally (`reel:DecdQ9ltnjf`, `reel:DejijtPzhYJ`).
+2. **Knockback + hitstop freeze** — push the enemy away, add slight player recoil, freeze **`3–5 frames`**, and shake the camera (`reel:DejijtPzhYJ`, `reel:DecdQ9ltnjf`).
+3. **Layered crunch + pitch scaling** — sharp whack on the impact frame; raise audio pitch on each consecutive combo hit (`reel:DejijtPzhYJ`).
+4. **Arcs, sparks & shockwaves** — crescent slash trail + directional spark burst; for multi-hit flurries, add motion smears and ghost fists (`reel:DfsHpj9jics`).
+5. **HP trail, crit & finisher** — delayed white trailing HP bar, `X2/X3 CRIT` multipliers, and 3D voxel shatter on death (`reel:DejijtPzhYJ`, `reel:Deo9lu7tzCT`).
+
+Beyond combat, the same DB indexes procedural pixel-art VFX (`reel:DgTtfWuB5-a` by `@patch_gg` — whole-pixel snap, ordered dither fade, glow restricted to `t < 0.08`) and Blender node workflows (`reel:Da0pC8yh3_a` by `@jesslwiseman` — `Image Texture -> Color Ramp -> Principled BSDF Alpha`, `Array + Curve + Build` stitching).
+
+<sub>The interactive CLI/tests and <a href="#screenshots">dashboard screenshots</a> below still run strictly on the synthetic 15-item <code>examples/sample-items.json</code> dataset.</sub>
 
 ---
 
@@ -426,7 +466,7 @@ Detailed diagram & design notes: [`docs/architecture.md`](docs/architecture.md).
 | Folder | What's inside |
 |---|---|
 | [`src/saved_library/`](src/saved_library/) | Core package (`config`, `sources`, `providers/`, `lib`, `library_core`, `library_mcp`, `tags`, `modal_qwen`, `demo`, `web/`) |
-| [`assets/`](assets/README.md) | Logo, social preview banner, real demo screenshots, `demo.gif`, and `demo.mp4` |
+| [`assets/`](assets/README.md) | Logo, social preview, `real-showcase.png`, synthetic dashboard screenshots, `demo.gif`, and `demo.mp4` |
 | [`skills/`](skills/README.md) | Portable `SKILL.md` for Claude Code, Codex, Antigravity, Cursor, and more |
 | [`examples/`](examples/README.md) | Synthetic 15-item demo JSON + ready-to-copy MCP client configs |
 | [`browser/`](browser/README.md) | Read-only Instagram harvest & Tampermonkey sync template |
