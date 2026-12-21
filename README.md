@@ -31,7 +31,7 @@
 </p>
 
 <p><img src="assets/demo.gif" width="820" alt="Real saved-library Chrome dashboard loaded with 6 public craft reels plus verbatim saved-library-mcp stdio output with intentional DOM-targeted camera movement"></p>
-<sub>13s walkthrough using the <b>actual</b> <code>saved-library serve</code> Chrome UI (6 public craft reels) + verbatim <code>saved-library-mcp</code> stdio output, with intentional DOM-targeted camera moves and 180° motion blur. Download/watch <a href="assets/demo.mp4">assets/demo.mp4</a> (1280×720 H.264 + stereo SFX).</sub>
+<sub>13s walkthrough rendered natively in EffectCraft 0.26.0 using the <b>actual</b> <code>saved-library serve</code> Chrome UI (6 public craft reels) + verbatim <code>saved-library-mcp</code> stdio output, with 3D DOM-targeted camera bridges and 24-sample shutter motion blur. Download/watch <a href="assets/demo.mp4">assets/demo.mp4</a> (1280×720 H.264 + stereo SFX).</sub>
 
 </div>
 
