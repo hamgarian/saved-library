@@ -10,8 +10,8 @@ Visual assets for the README and GitHub social preview.
 | `logo.svg` | Vector emblem matching the dashboard's Neo-Brutalist palette |
 | `social-preview.png` | `1280×640` GitHub social preview / Open Graph card |
 | `real-showcase.png` | `1440×880` showcase grid of 6 public craft reels extracted from a real 2,377-post DB |
-| `demo.gif` | `720×405` looping preview of the 13s real-UI walkthrough (inline in `README.md`) |
-| `demo.mp4` | `1280×720` H.264 30fps 13.2s walkthrough (`+faststart`) rendered natively in EffectCraft 0.26.0 from the real `saved-library serve` Chrome UI + verbatim `saved-library-mcp` stdio output, with 3D DOM-targeted camera bridges, 24-sample native motion blur, and stereo SFX |
+| `demo.gif` | `720×405` looping preview of the 16s editorial SaaS walkthrough (inline in `README.md`) |
+| `demo.mp4` | `1280×720` H.264 30fps 16.0s editorial SaaS walkthrough (`+faststart`) rendered natively in EffectCraft 0.26.0 — dot-grid paper canvas, rolling `12 -> 2,377` counter, rubber-stamp hits, animated 3-node `saved-library-mcp` trace, real 2× Chrome dashboard/modal captures (`6` public craft reels), linear-spatial 3D camera bridges with 36-sample shutter blur, and dry tactile stereo Foley |
 | `dashboard-home.png` | Live dashboard browse & filter view (synthetic demo) |
 | `dashboard-search.png` | Live `hit stop` search with `Craft only` enabled (synthetic demo) |
 | `dashboard-breakdown.png` | Opened breakdown modal (`DEMO0001`: steps, timeline, insights, tools; synthetic demo) |
